@@ -2,6 +2,7 @@ import sqlite3 from "sqlite3";
 import { Database, open } from "sqlite";
 import fs from "fs";
 
+
 /** @type Database<sqlite3.Database, sqlite3.Statement> */
 let db;
 

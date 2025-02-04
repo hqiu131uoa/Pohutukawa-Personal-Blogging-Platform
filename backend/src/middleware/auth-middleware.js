@@ -1,19 +1,24 @@
-import { getUserWithUsername } from "../data/users-dao.js";
-import { getUsernameFromJWT } from "../utils/jwt-utils.js";
+import { getUserWithUserID } from "../data/users-dao.js";
+import { getUserIdFromJWT } from "../data/utils/jwt-utils.js";
 
-export function requiresAuthentication(req, res, next) {
-    // TODO Complete this function
+export async function requiresAuthentication(req, res, next) {
+
+    // return res.json(getUserWithUserID(3));
+     console.log("Cookies received:", req.cookies);
     if (!req.cookies.authToken){
-      return res.status(401).json({ message: "Unauthorized: Missing auth token" });
+      req.user = null;
+      return next();
     }
-    try{const username = getUsernameFromJWT(req.cookies.authToken);
-        const user = getUserWithUsername(username);
+    try{const userId = getUserIdFromJWT(req.cookies.authToken);
+        const user = await getUserWithUserID(userId);
+        console.log("Decoded userId from JWT:", userId);
+        console.log("User found:", user);
         if(!user){
-          return res.status(401).json({ message: "There is no user object" });
+          return res.status(401).json({ message: "There is no user object in database" });
         }
         if(user){
           req.user = user;
-          next();
+          return next();
         }
     }catch(error){
       console.error('Authentication error:', error.message);

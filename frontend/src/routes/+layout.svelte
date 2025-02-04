@@ -1,5 +1,8 @@
 <script>
   import "$lib/css/app.css";
+  import { USER_URL } from "$lib/js/api-urls.js";
+  import { invalidateAll } from '$app/navigation'
+  
 
   import { page } from "$app/stores";
   // import { invalidateAll } from "$app/navigation";
@@ -7,8 +10,8 @@
   export let data;
 
   async function handleLogout() {
-    const response = await fetch(`${USER_URL}/login`, {
-      method: "DELETE",
+    const response = await fetch(`${USER_URL}/logout`, {
+      method: "POST",
       credentials: "include"
     });
     await invalidateAll();

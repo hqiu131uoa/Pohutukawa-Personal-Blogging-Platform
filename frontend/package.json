@@ -23,6 +23,7 @@
   },
   "type": "module",
   "dependencies": {
-    "dayjs": "^1.11.11"
+    "dayjs": "^1.11.11",
+    "lodash": "^4.17.21"
   }
 }
