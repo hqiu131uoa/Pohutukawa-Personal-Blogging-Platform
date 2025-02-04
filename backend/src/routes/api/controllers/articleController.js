@@ -19,3 +19,18 @@ export const getArticleByID = async(req,res)=>{
     return res.json(await getArticleWithArticleID(req.params.id));
 
 }
+
+export const createNewArticle = async(req,res)=>{
+    
+}
+
+
+export const updateArticle = async(req,res)=>{
+    
+}
+
+
+export const deleteArticle = async(req,res)=>{
+    
+}
+
