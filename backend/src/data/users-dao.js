@@ -81,7 +81,4 @@ export async function countUserNumber(){
     return number;
 }
 
-export function getUserWithCredentials(username, password) {
-    return users.find((u) => u.username === username && u.password === password);
-  }
 
