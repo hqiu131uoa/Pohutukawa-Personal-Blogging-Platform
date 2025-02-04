@@ -13,3 +13,18 @@ export async function getArticleWithArticleID(id){
     return article;
 }
 
+
+export async function createArticle(Articles){
+    const db = await getDatabase();
+    const createArticleRusult = await db.run(
+        "INSERT INTO Articles(article_title, date, user_name, user_id, content) VALUES(?, ?, ?, ?, ?, )",
+            registerData.username, //should be modified by some way.
+            registedUser.firstName,
+            registedUser.lastName,
+            registedUser.dob,
+            registedUser.description,
+            passwordHash
+          );
+
+}
+
