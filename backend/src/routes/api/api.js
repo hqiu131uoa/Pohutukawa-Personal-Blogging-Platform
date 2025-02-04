@@ -6,4 +6,7 @@ const router = express.Router();
 import tempRoutes from "./api-temp.js";
 router.use("/messages", tempRoutes);
 
+import userRoutes from "./user.js";
+router.use("/users",userRoutes);
+
 export default router;
