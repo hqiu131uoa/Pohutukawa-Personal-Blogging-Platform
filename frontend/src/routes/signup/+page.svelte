@@ -72,7 +72,7 @@
     const isPasswordValid = passwordV.length >= 6;
     const isRepeatedPasswordValid = passwordsMatchV && repeatedPasswordV.length > 0;
 
-    if (isAvailable && isPasswordValid && isRepeatedPasswordValid) {
+    if ( isPasswordValid && isRepeatedPasswordValid) {
       handleSending();
     } else {
       // alert("Please fix the errors in the form before submitting!");

@@ -10,10 +10,20 @@ import { USER_URL } from "$lib/js/api-urls.js";
  * manage to get a 200 OK response, we will store the provided user data. Otherwise, we will set it to undefined.
  */
 export async function load({ fetch }) {
-  const response = await fetch(USER_URL, { credentials: "include" });
+  console.log(`${USER_URL}/me`);
+  const response = await fetch(`${USER_URL}/me`, {credentials: "include" });
   if (response.status === 401) return { isLoggedIn: false };
 
-  const user = await response.json();
-  const isLoggedIn = !!user;
-  return { user, isLoggedIn:true };
+  // const text = await response.text();
+  // if (!text) {
+  //   console.error("Response body is empty");
+  //   return { isLoggedIn: false, error: "Empty response" };
+  // }
+
+  try {
+    return await response.json();
+  } catch (error) {
+    console.error("JSON parse error:", error);
+    return { isLoggedIn: false, error: "Invalid JSON" };
+  }
 }

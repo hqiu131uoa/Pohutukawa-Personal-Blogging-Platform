@@ -6,6 +6,7 @@ import express from "express";
 const router = express.Router();
 
 /**
+ * There are some new changes.
  * This route handler will respond to a GET request to the "/" path (e.g. http://localhost:3000/). It will
  * return an HTTP 200 (OK) response with the given JSON data.
  */
