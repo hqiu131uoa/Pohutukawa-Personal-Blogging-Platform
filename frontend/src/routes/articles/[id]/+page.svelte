@@ -1,5 +1,4 @@
 <script>
-  import { articles } from "$lib/js/articles.js";
   import { page } from "$app/stores";
 
   /**
