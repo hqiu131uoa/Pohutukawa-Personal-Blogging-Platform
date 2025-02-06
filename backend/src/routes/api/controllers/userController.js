@@ -1,4 +1,4 @@
-import {getUserWithUserID,getUserWithUsername,createUser} from "../../../data/users-dao.js";
+import {getUserWithUserID,getUserWithUsername,createUser,updateUserData} from "../../../data/users-dao.js";
 import {verifyPassword,hashPassword} from "../../../data/password-utils.js";
 import { createUserJWT } from "../../../data/utils/jwt-utils.js";
 
@@ -30,10 +30,8 @@ export const login = async(req,res) =>{
         return res.status(404).json({ message: `There is no user with the name of${req.body.username}!` })
     }
     const userId = user.id; 
-    console.log("Retrieved user:", user);
     const result =await verifyPassword(user.passwordHash,req.body.password);
-    console.log("Password hash:", user.passwordHash);
-    
+
     if(result){
         return res.cookie(
             'authToken',
@@ -77,7 +75,21 @@ export const getUserInfo = async (req,res) =>{
 // }
 
 
-export const updateUser = (req,res) =>{
+export const updateUser = async(req,res) =>{
+    const user = req.user;
+    const updatedUser = req.body;
+    if(!user){
+        return res.json({ message: "User for this id doesn't exeit!"})
+    }
+    else if (req.user.id !== req.params.id) {
+        return res.status(403).json({ message: 'Forbidden!' });
+      }
+    else{
+        const response = updateUserData(updatedUser);
+        return res.json({message: `Congragulations, successfully update the information!`})
+
+    }
+
 
 };
 
