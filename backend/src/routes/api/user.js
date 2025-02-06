@@ -16,10 +16,9 @@ router.post('/register', userController.register);
 router.post('/login', userController.login);
 router.post('/logout', userController.logout);
 router.get('/:id', userController.getUserInfo);
-router.patch('/:id', userController.updateUser);
-router.delete('/:id', userController.deleteUser);
-
-router.get(`check-username`,userController.checkName);
+router.patch('/:id', requiresAuthentication, userController.updateUser);
+router.delete('/:id', requiresAuthentication, userController.deleteUser);
+router.get(`/check-username`,userController.checkName);
 
 
 
