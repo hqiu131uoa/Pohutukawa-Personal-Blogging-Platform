@@ -2,10 +2,7 @@
   import "$lib/css/app.css";
   import { USER_URL } from "$lib/js/api-urls.js";
   import { invalidateAll } from '$app/navigation'
-  
-
   import { page } from "$app/stores";
-  // import { invalidateAll } from "$app/navigation";
   $: path = $page.url.pathname;
   export let data;
 
@@ -21,7 +18,6 @@
 <nav>
   <ul class="navbar">
     <li><a href="/" class:active={path === "/"}>Home</a></li>
-    <li><a href="/about" class:active={path === "/about"}>About</a></li>
     <li><a href="/signup" class:active={path === "/signup"}>Sign up</a></li>
     {#if data.isLoggedIn === true}
      <li><button on:click={handleLogout}>Logout</button></li>
@@ -29,6 +25,9 @@
      <li><a href="/login" class:active={path.startsWith("/login")}>Login</a></li>
      {/if}
     <li><a href="/articles" class:active={path === "/articles"}>Artciles</a></li>
+    <!-- {#if data.isLoggedIn === true} -->
+    <li><a href="/about" class:active={path === "/about"}>About Me</a></li>
+    <!-- {/if} -->
   </ul>
 </nav>
 
