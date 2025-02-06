@@ -1,7 +1,9 @@
 <script>
   import { USER_URL } from "$lib/js/api-urls.js";
   import { onMount } from "svelte";
-  import { debounce } from "lodash";
+  // import { debounce } from "lodash";
+  import pkg from 'lodash';
+  const {debounce} = pkg;
   let usernameV = "";
   let isAvailable = null;
   let message = "";

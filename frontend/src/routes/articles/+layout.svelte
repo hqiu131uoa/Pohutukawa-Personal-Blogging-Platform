@@ -51,30 +51,29 @@
 
   <div class="container">
     <div class="sidebar">
-      <SearchAndSort class ="rightbar"
-      searchQuery={searchQuery} 
-      sortOption={sortOption} 
-      onSearch={handleSearch} 
-      onSortChange={handleSortChange} 
-      onConfirm={handleConfirm}
-    
-    />
+      <SearchAndSort searchQuery={searchQuery} sortOption={sortOption} onSearch={handleSearch} onSortChange={handleSortChange} />
       <ArticleNavbar {articles} on:ArticleSelected ={e => handleSelectArticle(e.detail)} />
       
     </div>
   
-    <slot />
+    <slot class ="content"/>
   </div>
 
 
   <style>
     .container {
       display: flex;
+      justify-content: flex-start;
+      align-self: start;
     }
     .sidebar {
       width: 20%;
       padding: 1rem;
     }
-  
+    .content {
+      margin: auto;
+            padding: 1rem;
+    }
+   
   </style>
   

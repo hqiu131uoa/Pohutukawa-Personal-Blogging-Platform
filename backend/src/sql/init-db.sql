@@ -51,76 +51,68 @@ CREATE TABLE articles (
 );
 
 
+
 INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(1, 'The Future of AI: 2025 and Beyond', '2025-07-10', 'Alice', 1, 
- '<p>The world of <strong>Artificial Intelligence</strong> is evolving at a rapid pace.</p>
-  <p>By 2025, we can expect <em>AI-powered assistants</em> to be even more advanced, automating complex tasks.</p>
-  <p>Will machines ever surpass human intelligence? The debate continues.</p>'),
+(1, 'The Future of Artificial Intelligence', '2025-01-10', 'Alice', 1, 
+ '<p><strong>Artificial Intelligence</strong> is transforming the world at an unprecedented pace. 
+  From <em>machine learning</em> to <em>natural language processing</em>, AI is influencing every industry.</p>
+  <blockquote>"AI is not just about automation, but about augmenting human capabilities."</blockquote>
+  <img src="https://source.unsplash.com/800x500/?ai,technology" alt="AI Innovation Image" />'),
 
-(2, 'Quantum Computing: Breaking Encryption?', '2025-07-12', 'Bob', 2, 
- '<p>Quantum computing is no longer science fiction.</p>
-  <p>With <strong>Shor’s Algorithm</strong>, traditional encryption methods are at risk.</p>
-  <p>Researchers are working on <em>post-quantum cryptography</em> to counter these challenges.</p>'),
+(2, 'The Role of Online Education in 2025', '2025-02-05', 'Bob', 2, 
+ '<p>Online education is becoming <em>more interactive</em> and <strong>personalized</strong> than ever before.</p>
+  <ul>
+    <li>AI-powered tutors help students learn efficiently.</li>
+    <li>VR classrooms provide immersive learning experiences.</li>
+  </ul>
+  <img src="https://source.unsplash.com/800x500/?online,education" alt="Online Education Image" />'),
 
-(3, 'AI-Powered Robotics: The Next Industrial Revolution', '2025-07-15', 'Charlie', 3, 
- '<p>Factories worldwide are adopting <strong>autonomous robots</strong> to enhance productivity.</p>
-  <p>These AI-driven machines can <em>self-learn</em> and optimize workflows.</p>
-  <p>Will they replace human workers, or create new opportunities?</p>'),
+(3, 'Cryptocurrency and Global Economy', '2025-03-12', 'Charlie', 3, 
+ '<p>Bitcoin and Ethereum continue to <strong>redefine financial transactions</strong>. 
+  But is the world ready for a fully decentralized economy?</p>
+  <p><em>Regulation</em> and <em>adoption</em> remain the key challenges.</p>
+  <img src="https://source.unsplash.com/800x500/?cryptocurrency,economy" alt="Cryptocurrency Image" />'),
 
-(4, 'Neural Networks: How They Learn', '2025-07-18', 'Diana', 4, 
- '<p>Neural networks mimic human brains but work differently.</p>
-  <p>Through <strong>deep learning</strong>, they refine patterns and predictions.</p>
-  <p>Check out the key differences between <em>supervised</em> and <em>unsupervised learning</em>.</p>'),
+(4, '5G and the Next Wave of Connectivity', '2025-04-18', 'Diana', 4, 
+ '<p>The advent of <strong>5G technology</strong> is ushering in a new era of connectivity. 
+  Faster speeds, <em>lower latency</em>, and enhanced reliability will transform industries.</p>
+  <img src="https://source.unsplash.com/800x500/?5g,network" alt="5G Network Image" />'),
 
-(5, 'ChatGPT: The Rise of Conversational AI', '2025-07-20', 'Ethan', 5, 
- '<p>AI-driven chatbots have revolutionized online interactions.</p>
-  <p><strong>Natural Language Processing (NLP)</strong> allows machines to understand human conversations.</p>
-  <p><em>But can AI truly understand emotions?</em> The debate is ongoing.</p>'),
+(5, 'The Rise of EdTech Startups', '2025-05-22', 'Ethan', 5, 
+ '<p>Education technology (<strong>EdTech</strong>) is booming. 
+  From AI-powered assessments to gamified learning, students have more tools than ever before.</p>
+  <p><em>Investment in EdTech startups</em> has reached record highs in 2025.</p>
+  <img src="https://source.unsplash.com/800x500/?edtech,startup" alt="EdTech Innovation Image" />'),
 
-(6, 'Self-Driving Cars: Are They Safe Enough?', '2025-07-22', 'Fiona', 6, 
- '<p>Autonomous vehicles are getting closer to reality.</p>
-  <p>Companies like <strong>Tesla</strong> and <strong>Waymo</strong> are leading the charge.</p>
-  <p>But ethical questions about <em>accidents and responsibility</em> remain unanswered.</p>'),
+(6, 'Quantum Computing: Hype or Reality?', '2025-06-15', 'Fiona', 6, 
+ '<p>Quantum computing promises to solve problems <strong>impossible for classical computers</strong>. 
+  But will it live up to expectations?</p>
+  <blockquote>"We are still in the early days, but the progress is undeniable."</blockquote>
+  <img src="https://source.unsplash.com/800x500/?quantum,computer" alt="Quantum Computing Image" />'),
 
-(7, 'AI in Healthcare: Revolutionizing Medicine', '2025-07-24', 'George', 7, 
- '<p>AI is transforming healthcare with <strong>faster diagnoses</strong> and <em>personalized treatments</em>.</p>
-  <p>From detecting cancer early to AI-assisted surgeries, the future looks promising.</p>
-  <p>But what about <em>privacy concerns</em>?</p>'),
+(7, 'Remote Work and Digital Nomad Lifestyle', '2025-07-08', 'George', 7, 
+ '<p>As companies embrace <strong>remote work</strong>, digital nomads are redefining the workforce.</p>
+  <p>With <em>flexible hours</em> and <em>global work opportunities</em>, the traditional office is fading.</p>
+  <img src="https://source.unsplash.com/800x500/?remote,work" alt="Remote Work Image" />'),
 
-(8, 'The Metaverse: Blurring Virtual and Real Worlds', '2025-07-26', 'Hannah', 8, 
- '<p>The <strong>Metaverse</strong> is no longer just a concept.</p>
-  <p>With VR and AR, users can <em>live digital experiences</em> beyond imagination.</p>
-  <p>Is this the next internet revolution?</p>'),
+(8, 'The Impact of Automation on Jobs', '2025-08-20', 'Hannah', 8, 
+ '<p>As <strong>automation and AI</strong> continue to advance, millions of jobs are at risk.</p>
+  <ul>
+    <li>Which industries will be affected the most?</li>
+    <li>How can workers adapt to this changing landscape?</li>
+  </ul>
+  <img src="https://source.unsplash.com/800x500/?automation,jobs" alt="Automation Impact Image" />'),
 
-(9, 'AI in Gaming: Creating Smart NPCs', '2025-07-28', 'Isaac', 9, 
- '<p>Gaming is being revolutionized by AI-driven NPCs.</p>
-  <p><strong>Machine learning algorithms</strong> create characters that adapt to player behavior.</p>
-  <p>Will AI make games truly unpredictable?</p>'),
+(9, 'Blockchain Beyond Cryptocurrencies', '2025-09-05', 'Isaac', 9, 
+ '<p>Blockchain is not just for Bitcoin. Industries like <em>healthcare</em>, <em>supply chain</em>, and <em>voting systems</em> 
+  are adopting this revolutionary technology.</p>
+  <img src="https://source.unsplash.com/800x500/?blockchain,technology" alt="Blockchain Image" />'),
 
-(10, 'Cybersecurity in the Age of AI', '2025-07-30', 'Julia', 10, 
- '<p>With AI, cyberattacks are becoming <strong>more sophisticated</strong>.</p>
-  <p>But AI also helps in <em>detecting threats</em> faster than ever.</p>
-  <p>The battle between AI attackers and defenders continues.</p>'),
+(10, 'The Future of Space Exploration', '2025-10-11', 'Julia', 10, 
+ '<p>With <strong>SpaceX, NASA</strong>, and <strong>Blue Origin</strong> pushing boundaries, interplanetary travel might become a reality.</p>
+  <blockquote>"Mars colonization could happen within our lifetime."</blockquote>
+  <img src="https://source.unsplash.com/800x500/?space,exploration" alt="Space Exploration Image" />');
 
-(11, 'Ethical AI: Can We Trust Machines?', '2025-08-02', 'Kevin', 11, 
- '<p>As AI grows smarter, ethical concerns increase.</p>
-  <p>Who is responsible for <strong>AI decision-making</strong>?</p>
-  <p>We must build AI that is <em>transparent and accountable</em>.</p>'),
-
-(12, 'AI Art: Creativity or Algorithm?', '2025-08-05', 'Laura', 12, 
- '<p>AI-generated art is making waves.</p>
-  <p><strong>Deep learning</strong> models can now create stunning images and music.</p>
-  <p>Is this <em>real creativity</em>, or just complex pattern recognition?</p>'),
-
-(13, 'AI in Space Exploration: The Future of NASA', '2025-08-08', 'Michael', 13, 
- '<p>AI is playing a crucial role in <strong>space exploration</strong>.</p>
-  <p>From analyzing planetary data to <em>autonomous space rovers</em>, the potential is limitless.</p>
-  <p>Will AI help us discover extraterrestrial life?</p>'),
-
-(14, 'AI-Powered Code Generation: Will Programmers Be Replaced?', '2025-08-10', 'Natalie', 14, 
- '<p>Tools like <strong>GitHub Copilot</strong> are revolutionizing coding.</p>
-  <p>AI-generated code is becoming more reliable, but does it replace human programmers?</p>
-  <p>Or is it just an <em>advanced assistant</em>?</p>');
 
 
 

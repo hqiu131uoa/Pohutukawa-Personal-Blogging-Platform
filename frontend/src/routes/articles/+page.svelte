@@ -46,9 +46,9 @@
 </script>
 <!--SearchAndSort-->
 
-<!-- <SearchAndSort searchQuery={searchQuery} sortOption={sortOption} onSearch={handleSearch} onSortChange={handleSortChange} />
+<!-- <SearchAndSort searchQuery={searchQuery} sortOption={sortOption} onSearch={handleSearch} onSortChange={handleSortChange} /> -->
 
-{#if sortedArticles.length > 0}
+<!-- {#if sortedArticles.length > 0}
   {#each sortedArticles as item}
     <ArticleView article={item} author={item.author} />
   {/each}
