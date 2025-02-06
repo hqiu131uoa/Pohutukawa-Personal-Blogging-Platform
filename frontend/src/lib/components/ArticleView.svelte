@@ -6,7 +6,7 @@
     <div class="article-view">
       <h1>{article.article_title}</h1>
       <p><em>{article.date}</em></p>
-      <div class="content">{article.content}</div>
+      <div class="content">{@html article.content}</div>
     </div>
   {:else}
     <p>Plese select an article to read.</p>
