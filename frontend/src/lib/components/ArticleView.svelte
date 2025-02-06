@@ -1,0 +1,40 @@
+<script>
+    export let article = null;
+  </script>
+  
+  {#if article}
+    <div class="article-view">
+      <h1>{article.article_title}</h1>
+      <p><em>{article.date}</em></p>
+      <div class="content">{article.content}</div>
+    </div>
+  {:else}
+    <p>Plese select an article to read.</p>
+  {/if}
+  
+  <style>
+    .article-view {
+      padding: 20px;
+      background: #f4f4f4;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+  
+    h1 {
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+  
+    p {
+      color: #777;
+    }
+  
+    .content {
+      margin-top: 20px;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    
+  </style>
+   
+  
