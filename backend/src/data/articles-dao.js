@@ -16,13 +16,13 @@ export async function getArticleWithArticleTitle(article_title){
 export async function getArticleWithArticleID(ArticleID){
     const db = await getDatabase();
     const article = await db.get("SELECT * FROM articles WHERE id = ?", parseInt(ArticleID));
-    return article;
+    return [article];
 }
 
 export async function getArticleFromAuthorID(AuthorID){
     const db = await getDatabase();
     const article = await db.get("SELECT * FROM articles WHERE user_id = ?", parseInt(AuthorID));
-    return article;
+    return [article];
 }
 
 

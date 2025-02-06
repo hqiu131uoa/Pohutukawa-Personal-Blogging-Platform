@@ -1,24 +1,33 @@
 <script>
   import { onMount } from "svelte";
-  import { USER_URL } from "$lib/js/api-urls.js";
+  import { ARTICLE_URL } from "$lib/js/api-urls.js";
+  import {createEventDispatcher} from "svelte";
+  const dispatch = createEventDispatcher();
+  
 
   export let articles = [];
-  export let onArticleSelected = () => {};
+ 
+
+  function onArticleSelected (article){
+    dispatch(`ArticleSelected`,article);
+    console.log(article);
+  }
 
   let isLoading = true;
   let defaultArticles = [];
 
+
   
   const fetchLatestArticles = async () => {
     try {
-      const response = await fetch(`${USER_URL}/articles?limit=5&sort=newest`);
+      const response = await fetch(`${ARTICLE_URL}?limit=5&sort=newest`);
       const data = await response.json();
 
       if (!response.ok) {
         throw new Error(data.message || "Failed to fetch latest articles.");
       }
 
-      articles = data.results || [];  
+      articles = data;  
     } catch (error) {
       console.error("Error fetching latest articles:", error);
       defaultArticles = [];
@@ -35,13 +44,13 @@
 
 <div class="article-navbar">
   <h2>Latest Articles</h2>
-  {#if isLoading}
+  {#if isLoading}articles&&
     <p>Loading...</p>
-  {:else if articles.length > 0}
+  {:else if (articles!=undefined) && articles.length > 0}
     <ul>
       {#each articles as article}
         <li>
-          <button class="link-button" on:click={() => onArticleSelected(article)}>{article.title}</button>
+          <button class="link-button" on:click={() => onArticleSelected(article)}>{article.article_title}</button>
         </li>
       {/each}
     </ul>

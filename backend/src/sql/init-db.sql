@@ -1,9 +1,9 @@
 -- TODO Replace this SQL initialization script with an init script for your own database schema.
 
-DROP TABLE IF EXISTS users;
-DROP TABLE IF EXISTS articles;
-DROP TABLE IF EXISTS comments;
 DROP TABLE IF EXISTS likes;
+DROP TABLE IF EXISTS comments;
+DROP TABLE IF EXISTS articles;
+DROP TABLE IF EXISTS users;
 
 CREATE TABLE users (
     id integer NOT NULL PRIMARY KEY,
@@ -52,38 +52,75 @@ CREATE TABLE articles (
 
 
 INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(1, 'Welcome to My Blog', '2023-01-15', 'Alice', 1, '<p>Welcome to my blog! This is the first article introducing the blog.</p>');
+(1, 'The Future of AI: 2025 and Beyond', '2025-07-10', 'Alice', 1, 
+ '<p>The world of <strong>Artificial Intelligence</strong> is evolving at a rapid pace.</p>
+  <p>By 2025, we can expect <em>AI-powered assistants</em> to be even more advanced, automating complex tasks.</p>
+  <p>Will machines ever surpass human intelligence? The debate continues.</p>'),
 
-INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(2, 'My First Post', '2023-02-20', 'Bob', 2, '<p>This is my first post on the blog. Stay tuned for more updates!</p>');
+(2, 'Quantum Computing: Breaking Encryption?', '2025-07-12', 'Bob', 2, 
+ '<p>Quantum computing is no longer science fiction.</p>
+  <p>With <strong>Shor’s Algorithm</strong>, traditional encryption methods are at risk.</p>
+  <p>Researchers are working on <em>post-quantum cryptography</em> to counter these challenges.</p>'),
 
-INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(3, 'Tech Trends 2023', '2023-03-10', 'Charlie', 3, '<p>In this article, we explore the latest trends in technology for 2023.</p>');
+(3, 'AI-Powered Robotics: The Next Industrial Revolution', '2025-07-15', 'Charlie', 3, 
+ '<p>Factories worldwide are adopting <strong>autonomous robots</strong> to enhance productivity.</p>
+  <p>These AI-driven machines can <em>self-learn</em> and optimize workflows.</p>
+  <p>Will they replace human workers, or create new opportunities?</p>'),
 
-INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(4, 'Travel Diaries: Europe', '2023-04-05', 'Alice', 1, '<p>Sharing my memorable experiences and travel tips from my journey across Europe.</p>');
+(4, 'Neural Networks: How They Learn', '2025-07-18', 'Diana', 4, 
+ '<p>Neural networks mimic human brains but work differently.</p>
+  <p>Through <strong>deep learning</strong>, they refine patterns and predictions.</p>
+  <p>Check out the key differences between <em>supervised</em> and <em>unsupervised learning</em>.</p>'),
 
-INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(5, 'Healthy Living Tips', '2023-05-01', 'David', 4, '<p>Discover practical tips for a healthy lifestyle, including exercise and nutrition advice.</p>');
+(5, 'ChatGPT: The Rise of Conversational AI', '2025-07-20', 'Ethan', 5, 
+ '<p>AI-driven chatbots have revolutionized online interactions.</p>
+  <p><strong>Natural Language Processing (NLP)</strong> allows machines to understand human conversations.</p>
+  <p><em>But can AI truly understand emotions?</em> The debate is ongoing.</p>'),
 
-INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(6, 'Delicious Cooking Recipes', '2023-05-20', 'Eve', 5, '<p>Here are some of my favorite recipes that are both delicious and easy to prepare.</p>');
+(6, 'Self-Driving Cars: Are They Safe Enough?', '2025-07-22', 'Fiona', 6, 
+ '<p>Autonomous vehicles are getting closer to reality.</p>
+  <p>Companies like <strong>Tesla</strong> and <strong>Waymo</strong> are leading the charge.</p>
+  <p>But ethical questions about <em>accidents and responsibility</em> remain unanswered.</p>'),
 
-INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(7, 'Movie Reviews: Summer Blockbusters', '2023-06-10', 'Frank', 6, '<p>A review of the most anticipated summer blockbuster movies.</p>');
+(7, 'AI in Healthcare: Revolutionizing Medicine', '2025-07-24', 'George', 7, 
+ '<p>AI is transforming healthcare with <strong>faster diagnoses</strong> and <em>personalized treatments</em>.</p>
+  <p>From detecting cancer early to AI-assisted surgeries, the future looks promising.</p>
+  <p>But what about <em>privacy concerns</em>?</p>'),
 
-INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(8, 'Top 10 Book Recommendations', '2023-06-25', 'Grace', 7, '<p>Check out my top 10 book recommendations for a variety of genres and interests.</p>');
+(8, 'The Metaverse: Blurring Virtual and Real Worlds', '2025-07-26', 'Hannah', 8, 
+ '<p>The <strong>Metaverse</strong> is no longer just a concept.</p>
+  <p>With VR and AR, users can <em>live digital experiences</em> beyond imagination.</p>
+  <p>Is this the next internet revolution?</p>'),
 
-INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(9, 'Coding Best Practices', '2023-07-15', 'Heidi', 8, '<p>This article outlines some best practices for writing clean and efficient code.</p>');
+(9, 'AI in Gaming: Creating Smart NPCs', '2025-07-28', 'Isaac', 9, 
+ '<p>Gaming is being revolutionized by AI-driven NPCs.</p>
+  <p><strong>Machine learning algorithms</strong> create characters that adapt to player behavior.</p>
+  <p>Will AI make games truly unpredictable?</p>'),
 
-INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(10, 'Gardening 101: Tips for Beginners', '2023-08-01', 'Ivan', 9, '<p>Learn the basics of gardening, from choosing plants to maintaining your garden.</p>');
+(10, 'Cybersecurity in the Age of AI', '2025-07-30', 'Julia', 10, 
+ '<p>With AI, cyberattacks are becoming <strong>more sophisticated</strong>.</p>
+  <p>But AI also helps in <em>detecting threats</em> faster than ever.</p>
+  <p>The battle between AI attackers and defenders continues.</p>'),
 
-INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(11, 'Travel on a Budget', '2023-08-10', 'Judy', 10, '<p>Explore how to travel without breaking the bank with these budget-friendly tips.</p>');
+(11, 'Ethical AI: Can We Trust Machines?', '2025-08-02', 'Kevin', 11, 
+ '<p>As AI grows smarter, ethical concerns increase.</p>
+  <p>Who is responsible for <strong>AI decision-making</strong>?</p>
+  <p>We must build AI that is <em>transparent and accountable</em>.</p>'),
 
+(12, 'AI Art: Creativity or Algorithm?', '2025-08-05', 'Laura', 12, 
+ '<p>AI-generated art is making waves.</p>
+  <p><strong>Deep learning</strong> models can now create stunning images and music.</p>
+  <p>Is this <em>real creativity</em>, or just complex pattern recognition?</p>'),
+
+(13, 'AI in Space Exploration: The Future of NASA', '2025-08-08', 'Michael', 13, 
+ '<p>AI is playing a crucial role in <strong>space exploration</strong>.</p>
+  <p>From analyzing planetary data to <em>autonomous space rovers</em>, the potential is limitless.</p>
+  <p>Will AI help us discover extraterrestrial life?</p>'),
+
+(14, 'AI-Powered Code Generation: Will Programmers Be Replaced?', '2025-08-10', 'Natalie', 14, 
+ '<p>Tools like <strong>GitHub Copilot</strong> are revolutionizing coding.</p>
+  <p>AI-generated code is becoming more reliable, but does it replace human programmers?</p>
+  <p>Or is it just an <em>advanced assistant</em>?</p>');
 
 
 

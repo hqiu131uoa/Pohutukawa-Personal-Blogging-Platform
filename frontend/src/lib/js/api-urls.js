@@ -4,6 +4,8 @@ export const BASE_URL = PUBLIC_API_BASE_URL;
 
 export const USER_URL = `${BASE_URL}/users`;
 
+export const ARTICLE_URL = `${BASE_URL}/articles`;
+
 // Used for getting / updating info about the currently authenticated user
 // export const USER_URL = `${BASE_URL}/users/me`;
 
