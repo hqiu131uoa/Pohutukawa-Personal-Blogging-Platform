@@ -1,11 +1,16 @@
 <script>
-  export let searchQuery = "";
+  import {createEventDispatcher} from "svelte";
+  import {USER_URL} from "$lib/js/api-urls.js";
+
   export let sortOption = "newest";
   export let onSearch = () => {};
   export let onSortChange = () => {};
   export let onConfirm = () => {};
 
   let showOptions = false;
+  let searchQuery = "";
+
+  const dispatch = createEventDispatcher();
 
   function handleSearch(event) {
     onSearch(event.target.value);
@@ -17,6 +22,11 @@
 
   function toggleOptions() {
     showOptions = !showOptions;
+  }
+
+  function confirmSearch() {
+    dispatch("updateArticles", { search: searchQuery, sort: sortOption });
+    onConfirm();
   }
 </script>
 
@@ -43,7 +53,7 @@
         <option value="za">Z-A</option>
       </select>
 
-      <button class="confirm-button" on:click={onConfirm}>Search</button>
+      <button class="confirm-button" on:click={confirmSearch}>Search</button>
     </div>
   {/if}
 </div>

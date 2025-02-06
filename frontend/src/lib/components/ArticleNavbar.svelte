@@ -2,8 +2,11 @@
   import { onMount } from "svelte";
   import { USER_URL } from "$lib/js/api-urls.js";
 
-  let articles = [];
+  export let articles = [];
+  export let onArticleSelected = () => {};
+
   let isLoading = true;
+  let defaultArticles = [];
 
   
   const fetchLatestArticles = async () => {
@@ -18,12 +21,13 @@
       articles = data.results || [];  
     } catch (error) {
       console.error("Error fetching latest articles:", error);
-      articles = [];
+      defaultArticles = [];
     } finally {
       isLoading = false;
     }
   };
 
+  // Fetch latest articles 
   onMount(() => {
     fetchLatestArticles();
   });
@@ -37,12 +41,12 @@
     <ul>
       {#each articles as article}
         <li>
-          <a href={`/articles/${article.id}`}>{article.title}</a>
+          <button class="link-button" on:click={() => onArticleSelected(article)}>{article.title}</button>
         </li>
       {/each}
     </ul>
   {:else}
-    <p>No articles found.</p>
+    <p>No article matches.</p>
   {/if}
 </div>
 
@@ -69,18 +73,21 @@
     margin-bottom: 1px;
   }
 
-  a {
-    text-decoration: none;
-    color: #007bff;
-    font-size: 16px;
-    transition: color 0.3s;
-  }
-
-  a:hover {
-    color: #0056b3;
-  }
-
   p {
     color: gray;
+  }
+
+  .link-button {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: #007bff;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  .link-button:hover {
+    color: #0056b3;
   }
 </style>

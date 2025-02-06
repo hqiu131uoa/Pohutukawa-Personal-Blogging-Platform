@@ -1,22 +1,50 @@
 <script>
   import SearchAndSort from "$lib/components/SearchAndSort.svelte";
   import ArticleNavbar from "../../lib/components/ArticleNavbar.svelte";
+  import ArticleView from "../../lib/components/ArticleView.svelte";
+  import {onMount} from "svelte";
+  import {USER_URL} from "$lib/js/api-urls.js";
 
   let searchQuery = "";
   let sortOption = "newest";
+  let articles = [];
+  let selectedArticle = null;
 
-  function handleSearch(query) {
+  const fetchArticles = async () => {
+      const response = await fetch(`${USER_URL}/articles?search=${searchQuery}&sort=${sortOption}`);
+      const data = await response.json();
+
+      if (!response.ok) {
+          console.error("Failed to fetch articles:", data.message);
+          articles = [];
+      } else {
+          articles = data.results || [];
+      }
+  };
+
+  const handleSearch = (query) => {
     searchQuery = query;
-  }
+    fetchArticles();
+  };
 
-  function handleSortChange(option) {
+  const handleSortChange = (option) => {
     sortOption = option;
-  }
+    fetchArticles();
+  };
 
-  function handleConfirm() {
+  const handleConfirm = () => {
     console.log("Search query:", searchQuery);
     console.log("Sort option:", sortOption);
-  }
+    fetchArticles();
+  };
+
+  const handleSelectArticle = (article) => {
+    selectedArticle = article;
+  };
+
+  onMount(() => {
+    fetchArticles();
+  });
 
 
   //  $: filteredArticles = articles.filter(a =>
@@ -57,8 +85,13 @@
 <!--ArticleNavbar-->
 
 <div class="sidebar">
-    <ArticleNavbar />
+  <ArticleNavbar {articles} on:articleSelected={event => handleSelectArticle(event.detail)} />
 </div>
+
+<div class="content">
+  <ArticleView {selectedArticle} />
+</div>
+
 
 
 
