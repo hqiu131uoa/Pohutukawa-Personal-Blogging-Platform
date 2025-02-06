@@ -1,67 +1,86 @@
 <script>
-    import { page } from "$app/stores";
-    export let articles = [];
-  </script>
+  import { onMount } from "svelte";
+  import { USER_URL } from "$lib/js/api-urls.js";
+
+  let articles = [];
+  let isLoading = true;
+
   
-  <nav>
-    {#each articles as article (article.id)}
-      <a
-        class="nav-link"
-        class:active={$page.params.id == article.id}
-        href="/articles/{article.id}"
-        title={article.title}
-      >
-        {article.title}
-      </a>
-    {/each}
-  </nav>
-  
-  <style>
-    nav {
-      display: flex;
-      flex-direction: column;
-      border-radius: 1rem;
-      box-shadow: 0 0 20px green;
+  const fetchLatestArticles = async () => {
+    try {
+      const response = await fetch(`${USER_URL}/articles?limit=5&sort=newest`);
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to fetch latest articles.");
+      }
+
+      articles = data.results || [];  
+    } catch (error) {
+      console.error("Error fetching latest articles:", error);
+      articles = [];
+    } finally {
+      isLoading = false;
     }
-  
-    .nav-link {
-      padding: 0.5rem 1rem;
-      text-align: center;
-      text-decoration: none;
-      cursor: pointer;
-      color: black;
-      background-color: rgb(158, 235, 158);
-  
-      &:nth-child(odd) {
-        background-color: rgb(222, 245, 222);
-      }
-  
-      &:first-child {
-        border-radius: 1rem 1rem 0 0;
-      }
-  
-      &:last-child {
-        border-radius: 0 0 1rem 1rem;
-      }
-  
-      &:is(:hover, .active) {
-        font-weight: bold;
-        background-color: rgb(37, 152, 37);
-        color: white;
-      }
-  
-      /**
-       * This is a hack to allow me to "bold" the text while hovering, but not have the thing resize.
-       * Source: https://stackoverflow.com/questions/556153/inline-elements-shifting-when-made-bold-on-hover
-       */
-      &::before {
-        content: attr(title);
-        font-weight: bold;
-        visibility: hidden;
-        overflow: hidden;
-        height: 0;
-        display: block;
-      }
-    }
-  </style>
-  
+  };
+
+  onMount(() => {
+    fetchLatestArticles();
+  });
+</script>
+
+<div class="article-navbar">
+  <h2>Latest Articles</h2>
+  {#if isLoading}
+    <p>Loading...</p>
+  {:else if articles.length > 0}
+    <ul>
+      {#each articles as article}
+        <li>
+          <a href={`/articles/${article.id}`}>{article.title}</a>
+        </li>
+      {/each}
+    </ul>
+  {:else}
+    <p>No articles found.</p>
+  {/if}
+</div>
+
+<style>
+  .article-navbar {
+    width: 250px;
+    padding: 1px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  }
+
+  h2 {
+    font-size: 18px;
+    margin-bottom: 1px;
+  }
+
+  ul {
+    padding-left: 0;
+    list-style: none;
+  }
+
+  li {
+    margin-bottom: 1px;
+  }
+
+  a {
+    text-decoration: none;
+    color: #007bff;
+    font-size: 16px;
+    transition: color 0.3s;
+  }
+
+  a:hover {
+    color: #0056b3;
+  }
+
+  p {
+    color: gray;
+  }
+</style>
