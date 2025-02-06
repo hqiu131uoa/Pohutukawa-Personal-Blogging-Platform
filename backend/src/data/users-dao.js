@@ -11,11 +11,20 @@ const registerUserSchema = yup
   .object({
     firstName: yup.string().min(1).required(),
     lastName: yup.string().min(1).required(),
-    dob: yup.string().min(8).optional(),
+    dob: yup.string().min(8).notRequired(),
     password: yup.string().min(5).required(),
-    description: yup.string().optional()
+    description: yup.string().notRequired()
   })
   .required();
+
+  const updateUserSchema = yup
+    .object({
+      firstName: yup.string().min(1).notRequired(),
+      lastName: yup.string().min(1).notRequired(),
+      dob: yup.string().min(8).notRequired(),
+      description: yup.string().notRequired(),
+      username: yup.string().min(4).notRequired(),
+    })
 
   // It is a old version to create a user account.
 
@@ -79,6 +88,29 @@ export async function countUserNumber(){
     const db = await getDatabase();
     const number = await db.get ("SELECT COUNT(*) FROM Users");
     return number;
+}
+
+export async function updateUserData(updatedUserData){
+    const db = await getDatabase();
+    const user = await db.get("SELECT * FROM Users WHERE id = ?", parseInt(updatedUserData.id));
+    if(!user){
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const jointUserData = updateUserSchema.validateSync({...user,...updatedUserData},{ abortEarly: false, stripUnknown: true });
+    const updateRusult = await db.run(
+      `UPDATE Users SET username = ?, firstName = ?, lastName = ?, dob = ?, description = ?, passwordHash = ? WHERE id = ?`,
+          jointUserData.username, //should be modified by some way.
+          jointUserData.firstName,
+          jointUserData.lastName,
+          jointUserData.dob,
+          jointUserData.description,
+          user.passwordHash,
+          updatedUserData.id
+        );
+
+    return { message: 'User updated successfully', changes: updateRusult.changes };
+
 }
 
 
