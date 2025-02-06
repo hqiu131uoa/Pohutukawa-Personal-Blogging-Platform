@@ -40,4 +40,3 @@ export async function createArticle(Article){
     return createArticleRusult;
 
 }
-
