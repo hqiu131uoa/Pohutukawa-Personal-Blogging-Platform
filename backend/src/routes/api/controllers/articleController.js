@@ -2,10 +2,7 @@ import {getArticleWithArticleID, getArticleWithArticleTitle} from "../../../data
 
 
 export const getArticle = async(req,res)=>{
-    if(!req.query.title){
-        return res.json({message:"you have not put the title for serach"});
-    }
-    
+
     return res.json(await getArticleWithArticleTitle(req.query.title));
 
 }

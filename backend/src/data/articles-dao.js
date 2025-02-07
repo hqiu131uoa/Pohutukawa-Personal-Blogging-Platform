@@ -2,29 +2,42 @@ import { getDatabase} from "./database.js";
 
 export async function getArticleWithArticleTitle(article_title){
     const db = await getDatabase();
-    const article = await db.get("SELECT * FROM articles WHERE article_title = ?", article_title);
-    return article;
+    if(article_title){
+    const articles = await db.all("SELECT * FROM articles WHERE article_title = ?", article_title);
+    return articles;
+    }else{
+    const  articles = await db.all("SELECT * FROM articles LIMIT 10");
+    return articles;
+    }
+    
 }
 
 
-export async function getArticleWithArticleID(id){
+export async function getArticleWithArticleID(ArticleID){
     const db = await getDatabase();
-    const article = await db.get("SELECT * FROM articles WHERE id = ?", parseInt(id));
-    return article;
+    const article = await db.get("SELECT * FROM articles WHERE id = ?", parseInt(ArticleID));
+    return [article];
+}
+
+export async function getArticleFromAuthorID(AuthorID){
+    const db = await getDatabase();
+    const article = await db.get("SELECT * FROM articles WHERE user_id = ?", parseInt(AuthorID));
+    return [article];
 }
 
 
-export async function createArticle(Articles){
+export async function createArticle(Article){
     const db = await getDatabase();
     const createArticleRusult = await db.run(
-        "INSERT INTO Articles(article_title, date, user_name, user_id, content) VALUES(?, ?, ?, ?, ?, )",
-            registerData.username, //should be modified by some way.
-            registedUser.firstName,
-            registedUser.lastName,
-            registedUser.dob,
-            registedUser.description,
-            passwordHash
+        "INSERT INTO Articles(article_title, date, user_name, user_id, content) VALUES(?, ?, ?, ?, ?)",
+            Article.article_title, 
+            Article.date,
+            Article.user_name,
+            Article.user_id,
+            Article.content,
           );
+
+    return createArticleRusult;
 
 }
 

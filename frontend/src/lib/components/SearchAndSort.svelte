@@ -60,9 +60,10 @@
 
 <style>
   .search-sort-container {
+    width: 250px;
     display: flex;
     flex-direction: column;
-    align-items: end; 
+    align-items: left; 
   }
 
   .sort-button {

@@ -3,45 +3,28 @@
   import ArticleNavbar from "../../lib/components/ArticleNavbar.svelte";
   import ArticleView from "../../lib/components/ArticleView.svelte";
   import {onMount} from "svelte";
-  import {USER_URL} from "$lib/js/api-urls.js";
+  import {ARTICLE_URL} from "$lib/js/api-urls.js";
+  import { selectedArticle } from "$lib/js/stores.js"; 
 
   let searchQuery = "";
   let sortOption = "newest";
   let articles = [];
-  let selectedArticle = null;
 
-  const fetchArticles = async () => {
-      const response = await fetch(`${USER_URL}/articles?search=${searchQuery}&sort=${sortOption}`);
-      const data = await response.json();
 
-      if (!response.ok) {
-          console.error("Failed to fetch articles:", data.message);
-          articles = [];
-      } else {
-          articles = data.results || [];
-      }
-  };
+  // const fetchArticles = async () => {
+  //     // const response = await fetch(`${ARTICLE_URL}/articles?search=${searchQuery}&sort=${sortOption}`);
+  //     const response = await fetch(`${ARTICLE_URL}`);
+  //     const data = await response.json();
 
-  const handleSearch = (query) => {
-    searchQuery = query;
-    fetchArticles();
-  };
+  //     if (!response.ok) {
+  //         console.error("Failed to fetch articles:", data.message);
+  //         articles = [];
+  //     } else {
+  //         articles = data ;
+  //     }
+  // };
 
-  const handleSortChange = (option) => {
-    sortOption = option;
-    fetchArticles();
-  };
-
-  const handleConfirm = () => {
-    console.log("Search query:", searchQuery);
-    console.log("Sort option:", sortOption);
-    fetchArticles();
-  };
-
-  const handleSelectArticle = (article) => {
-    selectedArticle = article;
-  };
-
+  
   onMount(() => {
     fetchArticles();
   });
@@ -63,9 +46,9 @@
 </script>
 <!--SearchAndSort-->
 
-<!-- <SearchAndSort searchQuery={searchQuery} sortOption={sortOption} onSearch={handleSearch} onSortChange={handleSortChange} />
+<!-- <SearchAndSort searchQuery={searchQuery} sortOption={sortOption} onSearch={handleSearch} onSortChange={handleSortChange} /> -->
 
-{#if sortedArticles.length > 0}
+<!-- {#if sortedArticles.length > 0}
   {#each sortedArticles as item}
     <ArticleView article={item} author={item.author} />
   {/each}
@@ -73,23 +56,16 @@
   <p>No matches</p>
 {/if} -->
 
-<SearchAndSort 
-  searchQuery={searchQuery} 
-  sortOption={sortOption} 
-  onSearch={handleSearch} 
-  onSortChange={handleSortChange} 
-  onConfirm={handleConfirm}
 
-/>
 
 <!--ArticleNavbar-->
 
-<div class="sidebar">
-  <ArticleNavbar {articles} on:articleSelected={event => handleSelectArticle(event.detail)} />
-</div>
+<!-- <div class="sidebar">
+  <ArticleNavbar {articles} on:ArticleSelected ={e => handleSelectArticle(e.detail)} />
+</div> -->
 
 <div class="content">
-  <ArticleView {selectedArticle} />
+  <ArticleView bind:article={$selectedArticle} />
 </div>
 
 

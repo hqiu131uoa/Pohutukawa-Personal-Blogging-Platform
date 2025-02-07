@@ -1,9 +1,9 @@
 -- TODO Replace this SQL initialization script with an init script for your own database schema.
 
-DROP TABLE IF EXISTS users;
-DROP TABLE IF EXISTS articles;
-DROP TABLE IF EXISTS comments;
 DROP TABLE IF EXISTS likes;
+DROP TABLE IF EXISTS comments;
+DROP TABLE IF EXISTS articles;
+DROP TABLE IF EXISTS users;
 
 CREATE TABLE users (
     id integer NOT NULL PRIMARY KEY,
@@ -51,38 +51,67 @@ CREATE TABLE articles (
 );
 
 
-INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(1, 'Welcome to My Blog', '2023-01-15', 'Alice', 1, '<p>Welcome to my blog! This is the first article introducing the blog.</p>');
 
 INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(2, 'My First Post', '2023-02-20', 'Bob', 2, '<p>This is my first post on the blog. Stay tuned for more updates!</p>');
+(1, 'The Future of Artificial Intelligence', '2025-01-10', 'Alice', 1, 
+ '<p><strong>Artificial Intelligence</strong> is transforming the world at an unprecedented pace. 
+  From <em>machine learning</em> to <em>natural language processing</em>, AI is influencing every industry.</p>
+  <blockquote>"AI is not just about automation, but about augmenting human capabilities."</blockquote>
+  <img src="https://source.unsplash.com/800x500/?ai,technology" alt="AI Innovation Image" />'),
 
-INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(3, 'Tech Trends 2023', '2023-03-10', 'Charlie', 3, '<p>In this article, we explore the latest trends in technology for 2023.</p>');
+(2, 'The Role of Online Education in 2025', '2025-02-05', 'Bob', 2, 
+ '<p>Online education is becoming <em>more interactive</em> and <strong>personalized</strong> than ever before.</p>
+  <ul>
+    <li>AI-powered tutors help students learn efficiently.</li>
+    <li>VR classrooms provide immersive learning experiences.</li>
+  </ul>
+  <img src="https://source.unsplash.com/800x500/?online,education" alt="Online Education Image" />'),
 
-INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(4, 'Travel Diaries: Europe', '2023-04-05', 'Alice', 1, '<p>Sharing my memorable experiences and travel tips from my journey across Europe.</p>');
+(3, 'Cryptocurrency and Global Economy', '2025-03-12', 'Charlie', 3, 
+ '<p>Bitcoin and Ethereum continue to <strong>redefine financial transactions</strong>. 
+  But is the world ready for a fully decentralized economy?</p>
+  <p><em>Regulation</em> and <em>adoption</em> remain the key challenges.</p>
+  <img src="https://source.unsplash.com/800x500/?cryptocurrency,economy" alt="Cryptocurrency Image" />'),
 
-INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(5, 'Healthy Living Tips', '2023-05-01', 'David', 4, '<p>Discover practical tips for a healthy lifestyle, including exercise and nutrition advice.</p>');
+(4, '5G and the Next Wave of Connectivity', '2025-04-18', 'Diana', 4, 
+ '<p>The advent of <strong>5G technology</strong> is ushering in a new era of connectivity. 
+  Faster speeds, <em>lower latency</em>, and enhanced reliability will transform industries.</p>
+  <img src="https://source.unsplash.com/800x500/?5g,network" alt="5G Network Image" />'),
 
-INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(6, 'Delicious Cooking Recipes', '2023-05-20', 'Eve', 5, '<p>Here are some of my favorite recipes that are both delicious and easy to prepare.</p>');
+(5, 'The Rise of EdTech Startups', '2025-05-22', 'Ethan', 5, 
+ '<p>Education technology (<strong>EdTech</strong>) is booming. 
+  From AI-powered assessments to gamified learning, students have more tools than ever before.</p>
+  <p><em>Investment in EdTech startups</em> has reached record highs in 2025.</p>
+  <img src="https://source.unsplash.com/800x500/?edtech,startup" alt="EdTech Innovation Image" />'),
 
-INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(7, 'Movie Reviews: Summer Blockbusters', '2023-06-10', 'Frank', 6, '<p>A review of the most anticipated summer blockbuster movies.</p>');
+(6, 'Quantum Computing: Hype or Reality?', '2025-06-15', 'Fiona', 6, 
+ '<p>Quantum computing promises to solve problems <strong>impossible for classical computers</strong>. 
+  But will it live up to expectations?</p>
+  <blockquote>"We are still in the early days, but the progress is undeniable."</blockquote>
+  <img src="https://source.unsplash.com/800x500/?quantum,computer" alt="Quantum Computing Image" />'),
 
-INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(8, 'Top 10 Book Recommendations', '2023-06-25', 'Grace', 7, '<p>Check out my top 10 book recommendations for a variety of genres and interests.</p>');
+(7, 'Remote Work and Digital Nomad Lifestyle', '2025-07-08', 'George', 7, 
+ '<p>As companies embrace <strong>remote work</strong>, digital nomads are redefining the workforce.</p>
+  <p>With <em>flexible hours</em> and <em>global work opportunities</em>, the traditional office is fading.</p>
+  <img src="https://source.unsplash.com/800x500/?remote,work" alt="Remote Work Image" />'),
 
-INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(9, 'Coding Best Practices', '2023-07-15', 'Heidi', 8, '<p>This article outlines some best practices for writing clean and efficient code.</p>');
+(8, 'The Impact of Automation on Jobs', '2025-08-20', 'Hannah', 8, 
+ '<p>As <strong>automation and AI</strong> continue to advance, millions of jobs are at risk.</p>
+  <ul>
+    <li>Which industries will be affected the most?</li>
+    <li>How can workers adapt to this changing landscape?</li>
+  </ul>
+  <img src="https://source.unsplash.com/800x500/?automation,jobs" alt="Automation Impact Image" />'),
 
-INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(10, 'Gardening 101: Tips for Beginners', '2023-08-01', 'Ivan', 9, '<p>Learn the basics of gardening, from choosing plants to maintaining your garden.</p>');
+(9, 'Blockchain Beyond Cryptocurrencies', '2025-09-05', 'Isaac', 9, 
+ '<p>Blockchain is not just for Bitcoin. Industries like <em>healthcare</em>, <em>supply chain</em>, and <em>voting systems</em> 
+  are adopting this revolutionary technology.</p>
+  <img src="https://source.unsplash.com/800x500/?blockchain,technology" alt="Blockchain Image" />'),
 
-INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
-(11, 'Travel on a Budget', '2023-08-10', 'Judy', 10, '<p>Explore how to travel without breaking the bank with these budget-friendly tips.</p>');
+(10, 'The Future of Space Exploration', '2025-10-11', 'Julia', 10, 
+ '<p>With <strong>SpaceX, NASA</strong>, and <strong>Blue Origin</strong> pushing boundaries, interplanetary travel might become a reality.</p>
+  <blockquote>"Mars colonization could happen within our lifetime."</blockquote>
+  <img src="https://source.unsplash.com/800x500/?space,exploration" alt="Space Exploration Image" />');
 
 
 
