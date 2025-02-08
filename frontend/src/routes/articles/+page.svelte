@@ -11,18 +11,18 @@
   let articles = [];
 
 
-  // const fetchArticles = async () => {
-  //     // const response = await fetch(`${ARTICLE_URL}/articles?search=${searchQuery}&sort=${sortOption}`);
-  //     const response = await fetch(`${ARTICLE_URL}`);
-  //     const data = await response.json();
+  const fetchArticles = async () => {
+      // const response = await fetch(`${ARTICLE_URL}/articles?search=${searchQuery}&sort=${sortOption}`);
+      const response = await fetch(`${ARTICLE_URL}`);
+      const data = await response.json();
 
-  //     if (!response.ok) {
-  //         console.error("Failed to fetch articles:", data.message);
-  //         articles = [];
-  //     } else {
-  //         articles = data ;
-  //     }
-  // };
+      if (!response.ok) {
+          console.error("Failed to fetch articles:", data.message);
+          articles = [];
+      } else {
+          articles = data ;
+      }
+  };
 
   
   onMount(() => {

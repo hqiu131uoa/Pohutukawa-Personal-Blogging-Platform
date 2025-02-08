@@ -1,56 +1,76 @@
--- TODO Replace this SQL initialization script with an init script for your own database schema.
+-- Enable foreign key constraints
+PRAGMA foreign_keys = ON;
 
+-- Drop tables if they exist
 DROP TABLE IF EXISTS likes;
 DROP TABLE IF EXISTS comments;
 DROP TABLE IF EXISTS articles;
 DROP TABLE IF EXISTS users;
 
+-- Create users table
 CREATE TABLE users (
     id integer NOT NULL PRIMARY KEY,
     firstName varchar(50),
     lastName varchar(50),
-    email varchar (100),
     passwordHash TEXT NOT NULL,
     username varchar(50) NOT NULL UNIQUE,
     dob DATE,
-    description varchar(500)
+    description varchar(500),
+    avatarUrl TEXT,
+    isAdmin BOOLEAN DEFAULT 0,
+    createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Create articles table
+CREATE TABLE articles (
+    id integer NOT NULL PRIMARY KEY,
+    article_title varchar(50) NOT NULL,
+    date DATE,
+    user_name varchar(50),
+    user_id integer,
+    content TEXT,  -- add the content (HTML format)
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+-- Create comments table (Fixed `article_id` type)
+CREATE TABLE comments (
+    id integer NOT NULL PRIMARY KEY,
+    content TEXT NOT NULL,
+    parent_comment_id integer DEFAULT NULL, -- Allow NULL for root-level comments
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    user_id integer NOT NULL,
+    article_id integer NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (article_id) REFERENCES articles(id),
+    FOREIGN KEY (parent_comment_id) REFERENCES comments(id) ON DELETE CASCADE
 );
 
 
-INSERT INTO users (id, firstName, lastName, email, passwordHash, username, dob, description) VALUES
-('1','Alice', 'Johnson', 'alice.johnson@example.com', 'hashedpass1', 'alicej', '1990-05-12', 'Tech enthusiast and avid reader.'),
-('2','Bob', 'Smith', 'bob.smith@example.com', 'hashedpass2', 'bobsmith', '1988-09-23', 'Loves hiking and outdoor adventures.'),
-('3','Charlie', 'Davis', 'charlie.davis@example.com', 'hashedpass3', 'charlied', '1995-02-17', 'Passionate about music and photography.'),
-('4','Diana', 'Garcia', 'diana.garcia@example.com', 'hashedpass4', 'dianag', '1992-11-05', 'Enjoys cooking and traveling the world.'),
-('5','Ethan', 'Martinez', 'ethan.martinez@example.com', 'hashedpass5', 'ethanm', '1993-07-30', 'Tech entrepreneur and startup founder.'),
-('6','Fiona', 'Brown', 'fiona.brown@example.com', 'hashedpass6', 'fionab', '1991-06-14', 'Coffee lover and bookworm.'),
-('7','George', 'Wilson', 'george.wilson@example.com', 'hashedpass7', 'georgew', '1989-04-25', 'Passionate about AI and robotics.'),
-('8','Hannah', 'Taylor', 'hannah.taylor@example.com', 'hashedpass8', 'hannaht', '1994-12-03', 'Yoga instructor and wellness advocate.'),
-('9','Isaac', 'Anderson', 'isaac.anderson@example.com', 'hashedpass9', 'isaaca', '1996-08-19', 'Avid gamer and tech reviewer.'),
-('10','Julia', 'Thomas', 'julia.thomas@example.com', 'hashedpass10', 'juliat', '1997-03-22', 'Writer and aspiring novelist.'),
-('11','Kevin', 'White', 'kevin.white@example.com', 'hashedpass11', 'kevinw', '1990-10-10', 'Enjoys programming and cybersecurity.'),
-('12','Laura', 'Harris', 'laura.harris@example.com', 'hashedpass12', 'laurah', '1992-01-08', 'Passionate about environmental sustainability.'),
-('13','Michael', 'Clark', 'michael.clark@example.com', 'hashedpass13', 'michaelc', '1987-09-15', 'Sports fanatic and fitness trainer.'),
-('14','Natalie', 'Lewis', 'natalie.lewis@example.com', 'hashedpass14', 'nataliel', '1993-06-28', 'Loves painting and digital art.'),
-('15','Oliver', 'Young', 'oliver.young@example.com', 'hashedpass15', 'olivery', '1995-12-17', 'Crypto investor and blockchain expert.'),
-('16','Paige', 'Allen', 'paige.allen@example.com', 'hashedpass16', 'paigea', '1991-07-07', 'Enjoys writing poetry and fiction.'),
-('17','Quentin', 'Scott', 'quentin.scott@example.com', 'hashedpass17', 'quentins', '1994-05-29', 'Tech blogger and gadget reviewer.'),
-('18','Rachel', 'King', 'rachel.king@example.com', 'hashedpass18', 'rachelk', '1996-02-11', 'Loves animals and works as a vet.'),
-('19','Samuel', 'Wright', 'samuel.wright@example.com', 'hashedpass19', 'samuelw', '1988-08-09', 'Data scientist and AI researcher.'),
-('20','Tina', 'Lopez', 'tina.lopez@example.com', 'hashedpass20', 'tinal', '1990-11-21', 'Food blogger and restaurant critic.');
 
-
-CREATE TABLE articles (
-    id integer NOT NULL PRIMARY KEY,
-    article_title varchar(50)  NOT NULL,
-    date DATE,
-    user_name varchar(50),
-    user_id integer ,
-    content TEXT,  -- add the content(html format)
+-- Create likes table
+CREATE TABLE likes (
+    user_id integer,
+    article_id integer,
+    PRIMARY KEY (user_id, article_id),
+    FOREIGN KEY (article_id) REFERENCES articles(id),
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
 
+-- Insert users
+INSERT INTO users (id, firstName, lastName, passwordHash, username, dob, description, avatarUrl, isAdmin) VALUES
+(1, 'John', 'Doe', 'hashed_password_1', 'johndoe', '1990-01-15', 'A software engineer who loves to code.', '/avatars/icon-default.png', 0),
+(2, 'Jane', 'Smith', 'hashed_password_2', 'janesmith', '1985-07-22', 'A designer passionate about creating beautiful interfaces.', '/avatars/icon-linkedin.png', 0),
+(3, 'Alice', 'Brown', 'hashed_password_3', 'alicebrown', '1992-03-10', 'A product manager with a knack for innovation.', '/avatars/icon-tiktok.png', 0),
+(4, 'Bob', 'Johnson', 'hashed_password_4', 'bobjohnson', '1988-12-05', 'An enthusiastic developer and part-time gamer.', '/avatars/icon-twitter.png', 1),
+(5, 'Emily', 'Davis', 'hashed_password_5', 'emilydavis', '1995-11-03', 'A full-stack developer who enjoys solving problems.', '/avatars/icon-youtube.png', 0),
+(6, 'Michael', 'Wilson', 'hashed_password_6', 'michaelwilson', '1987-06-25', 'A DevOps engineer who automates everything.', '/avatars/icon-devops.png', 0),
+(7, 'Sophia', 'Martinez', 'hashed_password_7', 'sophiamartinez', '1993-09-14', 'A cybersecurity expert passionate about online privacy.', '/avatars/icon-security.png', 0),
+(8, 'Daniel', 'Lee', 'hashed_password_8', 'daniellee', '1990-04-08', 'A blockchain enthusiast building decentralized apps.', '/avatars/icon-blockchain.png', 0),
+(9, 'Olivia', 'Anderson', 'hashed_password_9', 'oliviaanderson', '1989-02-18', 'A data scientist who loves crunching numbers.', '/avatars/icon-datascience.png', 0),
+(10, 'James', 'Taylor', 'hashed_password_10', 'jamestaylor', '1994-08-30', 'A cloud architect designing scalable infrastructure.', '/avatars/icon-cloud.png', 1);
+
+-- Insert articles
 
 INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
 (1, 'The Future of Artificial Intelligence', '2025-01-10', 'Alice', 1, 
@@ -114,66 +134,39 @@ INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALU
   <img src="https://source.unsplash.com/800x500/?space,exploration" alt="Space Exploration Image" />');
 
 
+-- Insert Level 1 Comments (root comments, parent_comment_id = NULL)
+INSERT INTO comments (id, content, parent_comment_id, created_at, user_id, article_id) VALUES
+(1, 'Great article!', NULL, '2025-01-06 10:15:00', 1, 1),
+(2, 'I disagree with this point.', NULL, '2025-01-06 11:30:00', 2, 1),
+(3, 'Nice explanation, thanks!', NULL, '2025-01-07 12:45:00', 3, 2),
+(4, 'Interesting take on AI!', NULL, '2025-01-07 14:00:00', 4, 3),
+(5, 'Good insights, would love to read more.', NULL, '2025-01-07 15:30:00', 5, 4);
 
+-- Insert Level 2 Comments (Replies to Level 1 Comments)
+INSERT INTO comments (id, content, parent_comment_id, created_at, user_id, article_id) VALUES
+(6, 'Why do you disagree?', 2, '2025-01-07 17:00:00', 6, 1),
+(7, 'I found the same issue!', 2, '2025-01-07 18:30:00', 7, 1),
+(8, 'Thanks for the feedback!', 3, '2025-01-07 19:00:00', 8, 2),
+(9, 'I see your point.', 4, '2025-01-07 19:30:00', 9, 3),
+(10, 'Interesting thought, agree to some extent.', 5, '2025-01-07 20:00:00', 10, 4);
 
-CREATE TABLE comments (
-    id integer NOT NULL PRIMARY KEY,
-    content varchar(50),
-    parent_comment_id integer ,
-    time TIME,
-    date DATE,
-    user_id integer ,
-    article_id interger ,
-    FOREIGN KEY (user_id ) REFERENCES users(id),
-    FOREIGN KEY (article_id ) REFERENCES articles( id)
-    FOREIGN KEY (parent_comment_id) REFERENCES comments(id)
-);
+-- Insert Level 3 Comments (Replies to Level 2 Comments)
+INSERT INTO comments (id, content, parent_comment_id, created_at, user_id, article_id) VALUES
+(11, 'Let’s discuss in detail.', 6, '2025-01-07 23:00:00', 1, 1),
+(12, 'Totally agree with you!', 7, '2025-01-07 23:30:00', 2, 1),
+(13, 'I’d love to hear more from you!', 8, '2025-01-08 00:00:00', 3, 2);
 
-
--- Level 1 Comments (directly on articles)
-INSERT INTO comments (content, parent_comment_id, time, date, user_id, article_id) VALUES
-('Great article!', NULL, '10:15:00', '2025-01-06', 1, 1),
-('I disagree with this point.', NULL, '11:30:00', '2025-01-06', 2, 1),
-('Nice explanation, thanks!', NULL, '12:45:00', '2025-01-07', 3, 2),
-('Interesting take on AI!', NULL, '14:00:00', '2025-01-07', 4, 3),
-('Good insights, would love to read more.', NULL, '15:30:00', '2025-01-07', 5, 4),
-('I’m not sure I agree with your stance.', NULL, '16:00:00', '2025-01-07', 6, 5),
-('Great information about Quantum Computing!', NULL, '16:30:00', '2025-01-08', 7, 6);
-
--- Level 2 Comments (Replies to Level 1 Comments)
-INSERT INTO comments (content, parent_comment_id, time, date, user_id, article_id) VALUES
-('Why do you disagree?', 2, '17:00:00', '2025-01-07', 8, 1),
-('I found the same issue!', 2, '18:30:00', '2025-01-07', 9, 1),
-('Thanks for the feedback!', 3, '19:00:00', '2025-01-07', 10, 2),
-('I see your point.', 4, '19:30:00', '2025-01-07', 11, 3),
-('Interesting thought, agree to some extent.', 5, '20:00:00', '2025-01-07', 12, 4),
-('Let’s discuss this more in depth.', 6, '21:00:00', '2025-01-07', 13, 5),
-('Great to hear your thoughts!', 7, '22:00:00', '2025-01-08', 14, 6);
-
--- Level 3 Comments (Replies to Level 2 Comments)
-INSERT INTO comments (content, parent_comment_id, time, date, user_id, article_id) VALUES
-('Let’s discuss in detail.', 8, '23:00:00', '2025-01-07', 15, 1),
-('Totally agree with you!', 9, '23:30:00', '2025-01-07', 16, 1),
-('I’d love to hear more from you!', 10, '00:00:00', '2025-01-08', 17, 2),
-('We can explore that in future articles!', 11, '00:30:00', '2025-01-08', 18, 3),
-('We should write a joint piece on this topic.', 12, '01:00:00', '2025-01-08', 19, 4),
-('Absolutely, we should explore this deeper!', 13, '01:30:00', '2025-01-08', 20, 5),
-('Happy to help! Keep the conversation going.', 14, '02:00:00', '2025-01-08', 1, 6);
-
-
-CREATE TABLE likes (
-    user_id integer,
-    article_id integer,
-    PRIMARY KEY (user_id,article_id),
-    FOREIGN KEY (article_id) REFERENCES articles(id),
-    FOREIGN KEY (user_id) REFERENCES users(id)
-);
-
-
+-- Insert likes
 INSERT INTO likes (user_id, article_id) VALUES
-(1, 1), (2, 1), (3, 2), (4, 2), (5, 3), (6, 4), (7, 5),
-(8, 6), (9, 7), (10, 8), (11, 9), (12, 10), (13, 11),
-(14, 12), (15, 13), (16, 14), (17, 15), (18, 16),
-(19, 17), (20, 18), (1, 19), (2, 20);
+(1, 1), (2, 1), (3, 2), (4, 2), (5, 3), (6, 4), (7, 5);
+
+
+
+
+
+
+
+
+
 
 

@@ -1,39 +1,79 @@
-<!-- recursion may be good for this -->
-
-
 <script>
-
     import { onMount } from "svelte";
-    import { comments } from "../stores/commentsStore";
-  
-    
-    export let comment;
+    import Comment from "$lib/components/comment.svelte";
+    import { COMMENT_URL } from "$lib/js/api-urls.js";
+
+
+    export let comment;  // 传入的评论对象
     export let articleId;
-    export let level = 0;  // using level to indicate nesting level
+    export let level = 0;  // 控制嵌套层级
 
     let isReplying = false;
     let replyContent = "";
-    let showReplies = true; // Toggling for visibility of relies
+    let showReplies = true;
+    let replies = [];  // 存储子评论
 
-    function reply() {
-        if (replyContent.trim()) {
-            comments.addComment( articleId, comment.id, replyContent );
-            replyContent = "";
-            isReplying = false;
+    // ✅ 组件加载时获取子评论
+    onMount(fetchReplies);
+
+    async function fetchReplies() {
+        try {
+            const response = await fetch(`${COMMENT_URL}?article_id=${articleId}&parent_id=${comment.id}`);
+            if (response.status === 404) {
+            replies = [];
+            console.log(`No replies found for comment ID: ${comment.id}`);
+            return;
+        }
+            const data = await response.json();
+            replies = data.data.comments || [];
+            console.log(replies);
+        } catch (error) {
+            console.error("Failed to fetch replies:", error);
+            replies = [];
         }
     }
 
-    function deleteComment(id) {
-        comments.deleteComment(id);
+    async function reply() {
+        if (replyContent.trim()) {
+            try {
+                const response = await fetch("/api/comments", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        article_id: articleId,
+                        parent_comment_id: comment.id,
+                        content: replyContent,
+                        user_id: 1,  
+                    }),
+                });
+
+                if (response.ok) {
+                    replyContent = "";
+                    isReplying = false;
+                    fetchReplies();  
+                }
+            } catch (error) {
+                console.error("Error adding comment:", error);
+            }
+        }
     }
 
+    async function deleteComment(id) {
+        try {
+            const response = await fetch(`/api/comments/${id}`, { method: "DELETE" });
+            if (response.ok) {
+                replies = replies.filter(reply => reply.id !== id);  
+            }
+        } catch (error) {
+            console.error("Error deleting comment:", error);
+        }
+    }
 </script>
 
-
-<div class = "comment" style = "margin-left: {level * 30}px;">
-    <div class = "comment-header">
-        <strong>{ comment.username }</strong>
-        <span class = "time">({ comment.date } at { comment.time })</span>
+<div class="comment" style="margin-left: {level * 30}px;">
+    <div class="comment-header">
+        <strong>{comment.username}</strong>
+        <span class="time">({comment.created_at})</span>
     </div>
     <p>{comment.content}</p>
 
@@ -49,9 +89,13 @@
     {/if}
 
     {#if showReplies}
-        {#each comments.getReplies(comment.id) as reply}
-            <Comment comment ={reply} articleId={articleId} level={level + 1} />
-        {/each}
+        {#if Array.isArray(replies) && replies.length > 0}
+            {#each replies as reply}
+                <Comment comment={reply} bind:articleId={articleId} />
+            {/each}
+        {:else}
+                <p>No replies</p>
+        {/if}
     {/if}
 </div>
 

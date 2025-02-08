@@ -1,5 +1,9 @@
 <script>
     export let article = null;
+    $: articleId = article ? article.id : null;
+    console.log(articleId);
+    import CommentStructure from "./commentStructure.svelte";
+    let parentId = null;
   </script>
   
   {#if article}
@@ -7,6 +11,9 @@
       <h1>{article.article_title}</h1>
       <p><em>{article.date}</em></p>
       <div class="content">{@html article.content}</div>
+      {#if articleId}
+      <CommentStructure bind:articleId={articleId} parentId={parentId}/>
+      {/if}
     </div>
   {:else}
     <p>Plese select an article to read.</p>

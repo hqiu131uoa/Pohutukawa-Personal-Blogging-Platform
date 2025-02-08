@@ -53,13 +53,14 @@ export async function createUser(registerData){
   const registedUser = {...validatedInput};
   const passwordHash = await hashPassword(registedUser.password);
   const registerRusult = await db.run(
-    "INSERT INTO Users(username, firstName, lastName, dob, description, passwordHash) VALUES(?, ?, ?, ?, ?, ?)",
+    "INSERT INTO Users(username, firstName, lastName, dob, description, passwordHash, avatarUrl) VALUES(?, ?, ?, ?, ?, ?, ?)",
         registerData.username, //should be modified by some way.
         registedUser.firstName,
         registedUser.lastName,
         registedUser.dob,
         registedUser.description,
-        passwordHash
+        passwordHash,
+        registerData.avatarUrl
       );
       return registerRusult;
 

@@ -1,8 +1,12 @@
 <script>
   import { USER_URL } from "$lib/js/api-urls.js";
   import { onMount } from "svelte";
-  import { debounce } from "lodash";
+  // import { debounce } from "lodash";
    import {goto} from "$app/navigation"
+   import AvatarSelector from "../../lib/components/AvatarSelector.svelte";
+
+   import pkg from 'lodash';
+    const {debounce} = pkg;
 
   // to create variables
 
@@ -20,6 +24,8 @@
   let selectedDay = "";
   let formattedBirthdate = "";
   let description = "";
+  let avatar = null; 
+
 
   let errorMessage = "";
   let successMessage = "";
@@ -88,21 +94,35 @@
     }
   }
 
+
   //If we begin to send register data to the backend
   async function handleSending() {
+    const formData = new FormData();
+
+   
+    formData.append('username', usernameV);
+    formData.append('password', passwordV);
+    formData.append('firstName', firstName);
+    formData.append('lastName', lastName);
+    formData.append('dob', formattedBirthdate);
+    formData.append('description', description);
+
+    
+    if (avatar instanceof File) {
+    formData.append("avatar", avatar); 
+    } else if (typeof avatar === "string") {
+    formData.append("avatarUrl", avatar); 
+    }
+
+    for (let pair of formData.entries()) {
+     console.log(pair[0], pair[1]); 
+  }
+
     try {
       const response = await fetch(`${USER_URL}/register`, {
         method: "POST",
         credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username: usernameV,
-          password: passwordV,
-          firstName: firstName,
-          lastName: lastName,
-          dob: formattedBirthdate,
-          description: description
-        })
+        body: formData
       });
 
       // to get token from response
@@ -126,6 +146,14 @@
       errorMessage = error.message; // Set error message next to button
     }
   }
+
+  function handleAvatarSelected(event) {
+    avatar = event.detail.avatar; 
+    console.log('Selected Avatar:', avatar);
+  }
+
+
+
 </script>
 
 <svelte:head>
@@ -231,6 +259,8 @@
   {#if passwordsMatchV == false && repeatedPasswordV.length > 0}
     <span class="errorMessage">Passwords must match!</span>
   {/if}
+
+  <AvatarSelector on:avatarSelected={handleAvatarSelected}/>
 
   <button on:click={handleSubmit}>Submit</button>
   <span class="errorMessage">{errorMessage}</span>

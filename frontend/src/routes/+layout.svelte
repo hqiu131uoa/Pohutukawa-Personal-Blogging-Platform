@@ -4,7 +4,10 @@
   import { invalidateAll } from '$app/navigation'
   import { page } from "$app/stores";
   $: path = $page.url.pathname;
+  $: user = data.user;
+  $: isLoggedIn = data.isLoggedIn; 
   export let data;
+  console.log(user);
 
   async function handleLogout() {
     const response = await fetch(`${USER_URL}/logout`, {
@@ -26,9 +29,16 @@
      {/if}
     <li><a href="/articles" class:active={path === "/articles"}>Artciles</a></li>
     <!-- {#if data.isLoggedIn === true} -->
-    <li><a href="/about" class:active={path === "/about"}>About Me</a></li>
+    <li>
+      <a href={isLoggedIn ? "/about" : "/login"} class:active={path === "/about"}>
+        <img width="30" src={user?.avatarUrl || "/favicon.png"} alt="User Icon">
+      </a>
+    </li>
     <!-- {/if} -->
+    <!-- <img width=30 src={user.avatarUrl} alt="userIcon"> -->
+     
   </ul>
+  
 </nav>
 
 <div class="container">
@@ -44,7 +54,7 @@
     box-shadow: 0 5px 3px lightgray;
     display: flex;
     list-style: none;
-    margin: 0;
+    margin: 0px;
     padding: 0;
     display: flex;
     gap: 10px;
@@ -57,4 +67,6 @@
       }
     }
   }
+
+
 </style>
