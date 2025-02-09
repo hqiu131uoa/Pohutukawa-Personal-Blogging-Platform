@@ -24,6 +24,7 @@
   "type": "module",
   "dependencies": {
     "dayjs": "^1.11.11",
-    "lodash": "^4.17.21"
+    "lodash": "^4.17.21",
+    "tinymce": "^7.6.1"
   }
 }

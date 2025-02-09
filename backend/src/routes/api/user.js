@@ -1,6 +1,7 @@
 import express from "express";
 import * as userController from './controllers/userController.js';
 import { requiresAuthentication } from "../../middleware/auth-middleware.js";
+import upload from '../../middleware/multer-middleware.js';
 
 
 const router = express.Router();
@@ -12,7 +13,7 @@ router.get('/me',requiresAuthentication,(req,res) =>{
         return res.json({ isLoggedIn: false });
       }});
 
-router.post('/register', userController.register);
+router.post('/register',upload.single('avatar'), userController.register);
 router.post('/login', userController.login);
 router.post('/logout', userController.logout);
 router.get('/:id', userController.getUserInfo);

@@ -19,8 +19,34 @@ export const checkName = async(req,res) =>{
 
 
 export const register = async(req,res) =>{
-    const response = await createUser(req.body);
-    return res.json({message: `Congragulations, successfully create the account! User id is${response.lastID}.`})
+    console.log("Received file:", req.file || "No file uploaded"); 
+    console.log("Received body:", req.body); 
+    try {
+        if (!req.file && !req.body.avatarUrl) {
+            return res.status(400).json({ message: "No avatar provided" });
+        }
+        
+        const SERVER_URL = "http://localhost:3000";
+
+        let avatarUrl;
+        if (req.file) {
+            avatarUrl = `${SERVER_URL}/images/uploads/${req.file.filename}`;
+        } else {
+            avatarUrl = req.body.avatarUrl || `${SERVER_URL}/images/uploads/icon-default.png`;
+        }
+       
+    
+        const userData = {
+          ...req.body,avatarUrl
+        }
+        console.log("Final avatarUrl:", avatarUrl); 
+        const response = await createUser(userData);    
+
+        return res.json({message: `Congragulations, successfully create the account! User id is${response.lastID}.`})
+        } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: 'Registration failed' });
+  }
 };
 
 export const login = async(req,res) =>{

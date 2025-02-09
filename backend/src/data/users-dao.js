@@ -53,13 +53,14 @@ export async function createUser(registerData){
   const registedUser = {...validatedInput};
   const passwordHash = await hashPassword(registedUser.password);
   const registerRusult = await db.run(
-    "INSERT INTO Users(username, firstName, lastName, dob, description, passwordHash) VALUES(?, ?, ?, ?, ?, ?)",
+    "INSERT INTO Users(username, firstName, lastName, dob, description, passwordHash, avatarUrl) VALUES(?, ?, ?, ?, ?, ?, ?)",
         registerData.username, //should be modified by some way.
         registedUser.firstName,
         registedUser.lastName,
         registedUser.dob,
         registedUser.description,
-        passwordHash
+        passwordHash,
+        registerData.avatarUrl
       );
       return registerRusult;
 
@@ -79,9 +80,9 @@ export async function getUserWithUsername(username){
 }
 
 export async function getUserWithUserID(id){
-  const db = await getDatabase();
-  const user = await db.get("SELECT * FROM Users WHERE id = ?", parseInt(id));
-  return user;
+    const db = await getDatabase();
+    const user = await db.get("SELECT * FROM Users WHERE id = ?", parseInt(id));
+    return user;
 }
 
 export async function countUserNumber(){
@@ -111,6 +112,11 @@ export async function updateUserData(updatedUserData){
 
     return { message: 'User updated successfully', changes: updateRusult.changes };
 
+}
+
+export async function deleteUserAccount(id){
+    const db = await getDatabase();
+    
 }
 
 

@@ -6,9 +6,10 @@
   export let onSearch = () => {};
   export let onSortChange = () => {};
   export let onConfirm = () => {};
+  
 
   let showOptions = false;
-  let searchQuery = "";
+  export let searchQuery = "";
 
   const dispatch = createEventDispatcher();
 

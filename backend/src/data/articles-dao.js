@@ -41,3 +41,11 @@ export async function createArticle(Article){
 
 }
 
+export async function updateArticleWithNewData(Article){
+
+}
+
+export async function deleteArticleByAuthor(Article){
+
+}
+
