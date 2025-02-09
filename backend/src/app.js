@@ -37,6 +37,8 @@ app.use(express.static("public"));
 import routes from "./routes/routes.js";
 app.use("/", routes);
 
+
+
 // Make sure our database is up and running
 import { getDatabase } from "./data/database.js";
 await getDatabase();
