@@ -2,13 +2,25 @@
     import { onMount } from "svelte";
     import Comment from "$lib/components/comment.svelte";
     import { COMMENT_URL } from "$lib/js/api-urls.js";
+
+    import { likeComment, unlikeComment, fetchLikes } from "$lib/js/commentsStore.js";
+ 
+
     import { current_user } from "$lib/js/stores.js";
+
 
 
 
     export let comment;
     export let articleId;
-    export let level = 0;  
+
+    export let level = 0;  // 控制嵌套层级
+    export let userId;  // making an assumption that this is what i pass down
+
+    let likes = 0;
+
+ 
+
 
     let isReplying = false;
     let replyContent = "";
@@ -78,6 +90,21 @@
             fetchReplies();
         }
     }
+
+    onMount(async () => {
+        likes = await fetchLikes(comment.id);
+    });
+
+    function handleLike() {
+        likeComment(comment.id, userId);
+        likes += 1;
+    }
+
+    function handleUnlike() {
+        unlikeComment(comment.id, userId);
+        likes = Math.max(0, likes - 1);
+    }
+
 </script>
 
 <div class="comment" style="margin-left: {level * 30}px;">
@@ -92,6 +119,11 @@
     <button on:click={() => showReplies = !showReplies}>
         {showReplies ? "Hide Replies" : "Show Replies"}
     </button>
+
+    <div class="likes">
+        <button on:click={handleLike}> Like ({likes})</button>
+        <button on:click={handleUnlike}> Unlike</button>
+    </div>
 
     {#if isReplying}
         <textarea bind:value={replyContent} placeholder="Write a reply..."></textarea>
@@ -122,6 +154,14 @@
     .time {
         font-style: italic;
     }
+    .likes {
+        margin-top: 5px;
+    }
+    .likes button {
+        margin-right: 5px;
+        cursor: pointer;
+    }
+    
 </style>
 
 
