@@ -1,25 +1,96 @@
 
 <script>
     import TinyEditor from "$lib/components/TinyEditor.svelte";
+    import {ARTICLE_URL} from "$lib/js/api-urls.js";
+    import { current_user } from "$lib/js/stores.js";
+
+
     let postContent = ''; 
+    let title = "";
+    let uploadedImage = null;
+    
+
   
-    function submitPost() {
-      fetch('/api/posts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: postContent })
-      })
-        .then(res => res.json())
-        .then(data => console.log('Post saved:', data))
-        .catch(err => console.error('Error:', err));
+    async function submitPost() {
+        const formData = new FormData();
+        formData.append('article_title', title);
+        formData.append('user_id', $current_user.id);
+        console.log($current_user);
+        console.log(postContent);
+        formData.append('content', postContent);
+
+        if (uploadedImage) {
+          if (uploadedImage.file) {
+              formData.append('cover', uploadedImage.file);
+          } else if (uploadedImage.url) {
+              formData.append('cover_url', uploadedImage.url);
+          }
+        }
+      
+      
+      try {
+          const response = await fetch(`${ARTICLE_URL}`, {
+          method: 'POST',
+          credentials: 'include',
+          body: formData
+      });
+
+      if (response.ok) {
+          console.log('upload sucessful!');
+      } else {
+          console.error('upload failed!');
+      }
+    } catch (error) {
+          console.error('request error:', error);
     }
+  };
 </script>
 
 <svelte:head>
     <title>Wrting New Article</title>
 </svelte:head>
+
+<div class="article-editor">
+  <input
+    type="text"
+    placeholder="Title "
+    bind:value={title}
+    class="title-input"
+  />
+</div>
   
   
-  <TinyEditor bind:value={postContent} />
+  <TinyEditor bind:value={postContent} 
+      imageUploadHandler={(blobInfo, success, failure) => {
+        try {
+          const file = blobInfo.blob();
+          const filename = blobInfo.filename();
+
+          uploadedImage = { file, filename };
+
+          const tempUrl = URL.createObjectURL(file);
+          success(tempUrl); 
+        } catch (error) {
+          failure('upload failed!');
+        }
+      }}/>
   
   <button on:click={submitPost}>Post your article</button>
+
+<style>
+  
+  .article-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .title-input {
+    font-size: 1.5rem;
+    padding: 0.5rem;
+    border: 1px solid #ccc;
+    border-radius: 0.25rem;
+    width: 100%;
+  } 
+</style>
+ 

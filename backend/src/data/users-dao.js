@@ -94,9 +94,9 @@ export async function countUserNumber(){
 export async function updateUserData(updatedUserData){
     const db = await getDatabase();
     const user = await db.get("SELECT * FROM Users WHERE id = ?", parseInt(updatedUserData.id));
-    if(!user){
-      return res.status(404).json({ message: 'User not found' });
-    }
+    // if(!user){
+    //   return res.status(404).json({ message: 'User not found' });
+    // }
 
     const jointUserData = updateUserSchema.validateSync({...user,...updatedUserData},{ abortEarly: false, stripUnknown: true });
     const updateRusult = await db.run(
