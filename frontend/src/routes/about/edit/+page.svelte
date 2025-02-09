@@ -3,12 +3,13 @@
   import { goto } from "$app/navigation";
   import { USER_URL } from "$lib/js/api-urls.js";
   import AvatarSelector from "../../../lib/components/AvatarSelector.svelte";
-  // import { current_user,isLogged } from "$lib/js/stores.js";
-  export let data;
-  $: user = data.user;
-  $: isLoggedIn = data.isLoggedIn;
+  import { current_user,isLogged } from "$lib/js/stores.js";
+  // export let data;
+  // $: user = data.user;
+  // $: isLoggedIn = data.isLoggedIn;
   console.log(user);
-  // $: user = current_user;
+  $: user = $current_user;
+  $: isLoggedIn = $isLogged;
 
   let editingField = null;
 
@@ -19,16 +20,15 @@
   }
 
   // enter edition mode
- 
   function saveChanges(field) {
     if (field === "firstName") newValues.firstName = firstNameV;
     if (field === "lastName") newValues.lastName = lastNameV;
     if (field === "dob") newValues.dob = dobV;
     if (field === "description") newValues.description = descriptionV;
-    if (field === "userName") newValues.userName = userNameV;
+    if (field === "userName") newValues.username = userNameV;
 
     console.log("Saving changes:", newValues);
-    editingField = null; 
+    editingField = user.avatarUrl || null; 
   }
 
 
@@ -39,7 +39,7 @@
   let userNameV = "";
   let errorMessage = "";
   let successMessage = "";
-  let avatar = null;
+  $: avatar = user.avatarUrl || null;
 
   async function submitNewValue() {
     console.log(newValues);
@@ -49,13 +49,16 @@
       return;
     }
     const response = await fetch(`${USER_URL}/${user.id}`, {
-      method: "POST",
+      method: "PATCH",
       credentials: "include",
       headers: {
         "Content-Type": "application/json"
       },
       body: JSON.stringify(newValues)
     });
+    console.log(`${USER_URL}/${user.id}`);
+    console.log(`${$current_user.id}`);
+
     if (!response.ok) {
       errorMessage = "Submit failed. Please try again.";
       return;
@@ -160,7 +163,7 @@
     </div>
 
     <div class="profile-field">
-      <span>User Name: {user.userName}</span>
+      <span>User Name: {user.username}</span>
       <div class="edit-container">
         {#if editingField === "userName"}
           <button class="save-button" on:click={() => saveChanges("userName")}>Save</button>
@@ -176,7 +179,7 @@
     </div>
 
     <div class="profile-field">
-      <span>avatar: {user.avatar}</span>
+      <div>avatar:<img src={avatar} alt="user_image" class="current-img"></div>
       <div class="edit-container">
         {#if editingField === "avatar"}
           <button class="save-button" on:click={() => saveChanges("avatar")}>Save</button>
@@ -234,10 +237,17 @@
     padding: 5px 10px;
     cursor: pointer;
     border-radius: 5px;
+    margin-left: 20px;
+    margin-right: 20px;
   }
 
   .edit-button:hover,
   .save-button:hover {
     background: #0056b3;
+  }
+
+  .current-img {
+    width: 40px;
+    margin-left: 10px;
   }
 </style>
