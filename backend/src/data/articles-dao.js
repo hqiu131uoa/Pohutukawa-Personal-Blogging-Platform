@@ -25,11 +25,11 @@ export async function getArticleFromAuthorID(AuthorID){
     return article;
 }
 
-// export async function getArticleByDate(dateMin,dateMax) {
-//     const db = await getDatabase();
-//     const article = await db.all("SELECT * FROM articles WHERE ",,);
-//     return article;
-// }
+export async function getArticleByDate(dateMin,dateMax) {
+    const db = await getDatabase();
+    const article = await db.all("SELECT * FROM articles WHERE ",);
+    return article;
+}
 
 
 export async function createArticle(Article){
