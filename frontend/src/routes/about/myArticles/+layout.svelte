@@ -24,21 +24,21 @@
     }
   }
 
-  const handleSearch = (query) => {
-    searchQuery = query;
-    fetchArticles();
-  };
+  // const handleSearch = (query) => {
+  //   searchQuery = query;
+  //   fetchArticles();
+  // };
 
-  const handleSortChange = (option) => {
-    sortOption = option;
-    fetchArticles();
-  };
+  // const handleSortChange = (option) => {
+  //   sortOption = option;
+  //   fetchArticles();
+  // };
 
-  const handleConfirm = () => {
-    console.log("Search query:", searchQuery);
-    console.log("Sort option:", sortOption);
-    fetchArticles();
-  };
+  // const handleConfirm = () => {
+  //   console.log("Search query:", searchQuery);
+  //   console.log("Sort option:", sortOption);
+  //   fetchArticles();
+  // };
 
   function handleSelectArticle(article) {
     $selectedArticle = article;
@@ -51,12 +51,12 @@
 
 <div class="container">
   <div class="sidebar">
-    <SearchAndSort
+    <!-- <SearchAndSort
       {searchQuery}
       {sortOption}
       onSearch={handleSearch}
       onSortChange={handleSortChange}
-    />
+    /> -->
     <ArticleNavbar {articles} on:ArticleSelected={(e) => handleSelectArticle(e.detail)} />
   </div>
 
