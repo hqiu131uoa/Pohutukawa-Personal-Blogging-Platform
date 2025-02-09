@@ -2,6 +2,8 @@
     import { onMount } from "svelte";
     import Comment from "$lib/components/comment.svelte";
     import { COMMENT_URL } from "$lib/js/api-urls.js";
+    import { current_user } from "$lib/js/stores.js";
+
 
 
     export let comment;
@@ -36,14 +38,15 @@
     async function reply() {
         if (replyContent.trim()) {
             try {
-                const response = await fetch("/api/comments", {
+                const response = await fetch(`${COMMENT_URL}`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
+                    credentials: 'include',
                     body: JSON.stringify({
                         article_id: articleId,
                         parent_comment_id: comment.id,
                         content: replyContent,
-                        user_id: 1,  
+                        user_id: `${current_user.id}`,  
                     }),
                 });
 
