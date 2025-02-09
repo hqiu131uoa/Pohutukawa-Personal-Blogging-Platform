@@ -4,16 +4,16 @@
     import { COMMENT_URL } from "$lib/js/api-urls.js";
 
 
-    export let comment;  // 传入的评论对象
+    export let comment;
     export let articleId;
-    export let level = 0;  // 控制嵌套层级
+    export let level = 0;  
 
     let isReplying = false;
     let replyContent = "";
     let showReplies = true;
-    let replies = [];  // 存储子评论
+    let replies = [];  
 
-    // ✅ 组件加载时获取子评论
+
     onMount(fetchReplies);
 
     async function fetchReplies() {
