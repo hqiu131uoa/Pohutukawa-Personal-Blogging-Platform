@@ -4,14 +4,14 @@ DROP TABLE IF EXISTS comments;
 DROP TABLE IF EXISTS likes;
 
 CREATE TABLE users (
-    id integer NOT NULL PRIMARY KEY,
-    firstName varchar(50),
-    lastName varchar(50),
-    email varchar (100),
+    id INT NOT NULL PRIMARY KEY,
+    firstName VARCHAR  (50),
+    lastName VARCHAR (50),
+    email VARCHAR  (100),
     passwordHash TEXT NOT NULL,
-    username varchar(50) NOT NULL UNIQUE,
+    username VARCHAR (50) NOT NULL UNIQUE,
     dob DATE,
-    description varchar(500)
+    description VARCHAR (500)
 );
 
 
@@ -39,11 +39,11 @@ INSERT INTO users (id, firstName, lastName, email, passwordHash, username, dob, 
 
 
 CREATE TABLE articles (
-    id integer NOT NULL PRIMARY KEY,
-    article_title varchar(50)  NOT NULL,
+    id INT NOT NULL PRIMARY KEY,
+    article_title VARCHAR (50)  NOT NULL,
     date DATE,
-    user_name varchar(50),
-    user_id integer ,
+    user_name VARCHAR (50),
+    user_id INT ,
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
@@ -75,13 +75,13 @@ INSERT INTO articles (id, article_title, date, user_name, user_id) VALUES
 
 
 CREATE TABLE comments (
-    id integer NOT NULL PRIMARY KEY,
-    content varchar(50),
-    parent_comment_id integer ,
+    id INT NOT NULL PRIMARY KEY,
+    content VARCHAR (50),
+    parent_comment_id INT ,
     time TIME,
     date DATE,
-    user_id integer ,
-    article_id interger ,
+    user_id INT ,
+    article_id INT ,
     FOREIGN KEY (user_id ) REFERENCES users(id),
     FOREIGN KEY (article_id ) REFERENCES articles( id)
     FOREIGN KEY (parent_comment_id) REFERENCES comments(id)
@@ -120,18 +120,22 @@ INSERT INTO comments (content, parent_comment_id, time, date, user_id, article_i
 
 
 CREATE TABLE likes (
-    user_id integer,
-    article_id integer,
-    PRIMARY KEY (user_id,article_id),
-    FOREIGN KEY (article_id) REFERENCES articles(id),
-    FOREIGN KEY (user_id) REFERENCES users(id)
+    id INT NOT NULL PRIMARY KEY,
+    user_id INT NOT NULL,
+    article_id INT DEFAULT NULL,
+    comment_id INT DEFAULT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (comment_id) REFERENCES comments(id) ON DELETE CASCADE,
+    CONSTRAINT unique_like UNIQUE (user_id, article_id, comment_id)
 );
 
 
-INSERT INTO likes (user_id, article_id) VALUES
-(1, 1), (2, 1), (3, 2), (4, 2), (5, 3), (6, 4), (7, 5),
-(8, 6), (9, 7), (10, 8), (11, 9), (12, 10), (13, 11),
-(14, 12), (15, 13), (16, 14), (17, 15), (18, 16),
-(19, 17), (20, 18), (1, 19), (2, 20);
+INSERT INTO likes (user_id, article_id,comment_id) VALUES
+(1, 1, 0), (2, 1, 0), (3,0, 2), (4,0, 2), (5, 3, 0), (6,0,  4), (7, 5,0 ),
+(8,0,  6), (9, 7, 0), (10,0, 8), (11, 9,0 ), (12,0, 10), (13, 11, 0),
+(14, 0, 12), (15, 13, 0), (16, 0,  14), (17, 15, 0), (18, 0,  16),
+(19, 17, 0), (20, 0, 18), (1, 19, 0), (2, 0, 20);
 
 
