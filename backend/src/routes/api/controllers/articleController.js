@@ -1,9 +1,22 @@
-import {getArticleWithArticleID, getArticleWithArticleTitle} from "../../../data/articles-dao.js";
+import {getArticleWithArticleID, getArticleWithArticleTitle, getArticleFromAuthorID,getArticleByDate} from "../../../data/articles-dao.js";
+
 
 
 export const getArticle = async(req,res)=>{
 
     return res.json(await getArticleWithArticleTitle(req.query.title));
+
+}
+
+export const getArticleByQuery = async(req,res)=>{
+    if(req.query.authorId){
+        return res.json(await getArticleFromAuthorID(req.query.authorId));
+    }
+
+    if(req.query.dateMin && req.query.dateMAX){
+        return res.json(await getArticleByDate(req.query.dateMin,req.query.dateMAX));
+    }
+
 
 }
 

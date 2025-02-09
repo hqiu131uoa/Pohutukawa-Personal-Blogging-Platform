@@ -3,8 +3,11 @@
   import { USER_URL } from "$lib/js/api-urls.js";
   import { invalidateAll } from "$app/navigation";
   import { page } from "$app/stores";
+
   import { current_user } from "$lib/js/stores.js";
   import { isLogged } from "$lib/js/stores.js";
+
+
   $: path = $page.url.pathname;
   $: user = data.user;
   $: isLoggedIn = data.isLoggedIn;

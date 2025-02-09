@@ -50,7 +50,7 @@
           style="display: none"
         />
         <img
-          src={customAvatar || '/icons/upload-icon.png'}
+          src={customAvatar || './favicon.png'}
           alt="Upload Avatar"
           class="avatar"
         />

@@ -48,12 +48,24 @@ CREATE TABLE comments (
 
 
 -- Create likes table
+-- CREATE TABLE likes (
+--     user_id integer,
+--     article_id integer,
+--     PRIMARY KEY (user_id, article_id),
+--     FOREIGN KEY (article_id) REFERENCES articles(id),
+--     FOREIGN KEY (user_id) REFERENCES users(id)
+-- );
+
 CREATE TABLE likes (
-    user_id integer,
-    article_id integer,
-    PRIMARY KEY (user_id, article_id),
-    FOREIGN KEY (article_id) REFERENCES articles(id),
-    FOREIGN KEY (user_id) REFERENCES users(id)
+    id integer NOT NULL PRIMARY KEY, 
+    user_id integer NOT NULL,           
+    article_id integer DEFAULT NULL,     
+    comment_id integer DEFAULT NULL,     
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP, 
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE,
+    FOREIGN KEY (comment_id) REFERENCES comments(id) ON DELETE CASCADE,
+    CONSTRAINT unique_like_per_object UNIQUE (user_id, article_id, comment_id) 
 );
 
 
