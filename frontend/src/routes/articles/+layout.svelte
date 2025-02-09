@@ -56,7 +56,6 @@
     <div class="sidebar">
       <SearchAndSort searchQuery={searchQuery} sortOption={sortOption} onSearch={handleSearch} onSortChange={handleSortChange} />
       <ArticleNavbar {articles} on:ArticleSelected ={e => handleSelectArticle(e.detail)} />
-      
     </div>
   
     <slot class ="content"/>

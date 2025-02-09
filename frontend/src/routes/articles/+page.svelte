@@ -4,7 +4,8 @@
   import ArticleView from "../../lib/components/ArticleView.svelte";
   import {onMount} from "svelte";
   import {ARTICLE_URL} from "$lib/js/api-urls.js";
-  import { selectedArticle } from "$lib/js/stores.js"; 
+  import { selectedArticle,isLogged,current_user } from "$lib/js/stores.js"; 
+  
 
   let searchQuery = "";
   let sortOption = "newest";
@@ -66,6 +67,8 @@
 
 <div class="content">
   <ArticleView bind:article={$selectedArticle} />
+  <!-- <p>isLogged:{$isLogged}</p> -->
+  <!-- <p>current_user:{$current_user.dob}</p> -->
 </div>
 
 
