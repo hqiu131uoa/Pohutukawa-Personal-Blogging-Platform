@@ -80,9 +80,9 @@ export async function getUserWithUsername(username){
 }
 
 export async function getUserWithUserID(id){
-  const db = await getDatabase();
-  const user = await db.get("SELECT * FROM Users WHERE id = ?", parseInt(id));
-  return user;
+    const db = await getDatabase();
+    const user = await db.get("SELECT * FROM Users WHERE id = ?", parseInt(id));
+    return user;
 }
 
 export async function countUserNumber(){
@@ -112,6 +112,11 @@ export async function updateUserData(updatedUserData){
 
     return { message: 'User updated successfully', changes: updateRusult.changes };
 
+}
+
+export async function deleteUserAccount(id){
+    const db = await getDatabase();
+    
 }
 
 

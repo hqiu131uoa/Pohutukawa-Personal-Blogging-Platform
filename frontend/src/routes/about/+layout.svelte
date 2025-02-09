@@ -15,6 +15,9 @@
       <li>
         <a href="/about/edit" class:active={path === "/about/edit"}>Edit Profile</a>
       </li>
+      <li>
+        <a href="/about/newArticle" class:active={path === "/about/newArticle"}>WriteArticle</a>
+      </li>
     {/if}
   </ul>
 </nav>

@@ -51,7 +51,7 @@
                 body: JSON.stringify({
                     article_id: articleId,
                     content: newComment,
-                    user_id: 1, // 🚀 这里应该使用实际的用户ID
+                    user_id: 1, // 这里应该使用实际的用户ID
                 }),
             });
 
@@ -67,7 +67,7 @@
     onMount(() => {
         fetchComments(currentPage);
     });
-    
+
     // when id changes it should fetch the latest comments
     $: {
     if (articleId) {

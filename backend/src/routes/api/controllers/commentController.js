@@ -1,4 +1,4 @@
-import {getCommentsByArticleID} from "../../../data/comments-dao.js";
+import {getCommentsByArticleID,createCommentsWithArticleID,deleteCommentsByID} from "../../../data/comments-dao.js";
 
 
 
@@ -38,6 +38,94 @@ export const getAllCommentsWithinArticle = async (req, res) => {
     } catch (error) {
         console.error("Error fetching comments:", error);
         return res.status(500).json({ message: `error:${error.message}` });
+    }
+};
+
+
+
+export const addNewComment = async (req, res) => {
+    try {
+        if (!req.user || !req.user.id) {
+            return res.status(401).json({ message: "User not logged in. Please log in to add a comment." });
+        }
+
+      
+        if (!req.body) {
+            return res.status(400).json({ message: "Request body is missing." });
+        }
+
+        const { article_id, parent_id, content } = req.body;
+
+
+        if (!article_id || typeof article_id !== "string" || !content || typeof content !== "string") {
+            return res.status(400).json({ message: "Missing or invalid required fields: 'article_id' and 'content' must be non-empty strings." });
+        }
+
+        
+        const parentIdToUse = parent_id ? parent_id : null;
+
+    
+        const userId = req.user.id;
+
+
+        const result = await createCommentsWithArticleID(article_id, parentIdToUse, userId, content);
+
+
+        if (!result || !result.commentID) {
+            return res.status(500).json({ message: "Failed to add comment. Please try again later." });
+        }
+
+        return res.status(201).json({
+            success: true,
+            message: "Comment added successfully.",
+            commentID: result.commentID,
+        });
+
+    } catch (error) {
+        console.error("Error adding comment:", error);
+        return res.status(500).json({ message: `Error adding comment: ${error.message}` });
+    }
+};
+
+export const deleteComment = async (req, res) => {
+    try {
+        const { id: commentID } = req.params;
+
+      
+        if (!commentID) {
+            return res.status(400).json({ message: "Missing required parameter: commentID." });
+        }
+
+       
+        if (!req.user) {
+            return res.status(401).json({ message: "Unauthorized. Please log in first." });
+        }
+
+   
+        const comment = await getCommentByID(commentID);
+        if (!comment) {
+            return res.status(404).json({ message: "Comment not found." });
+        }
+
+       
+        if (req.user.id !== comment.user_id) {
+            return res.status(403).json({ message: "Permission denied. You can only delete your own comments." });
+        }
+
+        const result = await deleteCommentsByID(commentID);
+
+        if (!result || result.deletedCount === 0) {
+            return res.status(500).json({ message: "Failed to delete comment. Please try again later." });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Comment deleted successfully.",
+            deletedCount: result.deletedCount,
+        });
+    } catch (error) {
+        console.error("Error deleting comment:", error);
+        return res.status(500).json({ message: `Error deleting comment: ${error.message}` });
     }
 };
 

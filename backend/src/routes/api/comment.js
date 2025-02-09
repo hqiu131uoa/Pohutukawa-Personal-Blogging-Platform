@@ -7,4 +7,8 @@ const router = express.Router();
 
 router.get("/",commentController.getAllCommentsWithinArticle);
 
+router.post("/",requiresAuthentication,commentController.addNewComment);
+
+router.delete('/:id',requiresAuthentication,commentController.deleteComment);
+
 export default router;

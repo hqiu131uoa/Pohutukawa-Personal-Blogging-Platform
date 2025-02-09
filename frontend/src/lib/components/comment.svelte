@@ -68,6 +68,13 @@
             console.error("Error deleting comment:", error);
         }
     }
+
+    $: {
+        if (comment.id && articleId) {
+            replies = [];
+            fetchReplies();
+        }
+    }
 </script>
 
 <div class="comment" style="margin-left: {level * 30}px;">

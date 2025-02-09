@@ -35,7 +35,8 @@ export async function countCommentsNumByArticleID(ArticleID){
     const countQuery = `
             SELECT COUNT(*) AS total
             FROM comments
-            WHERE article_id = ?;`;
+            WHERE article_id = ?;
+    `;
 
     const total = await db.get(countQuery, ArticleID);
     return total;
@@ -44,7 +45,41 @@ export async function countCommentsNumByArticleID(ArticleID){
 
 
 
-export async function createCommentsWithArticleID(ArticleID){
+export async function createCommentsWithArticleID(ArticleID, parentID, userID, content) {
     const db = await getDatabase();
-    
+
+    const query = `
+        INSERT INTO comments (article_id, parent_comment_id, user_id, content, created_at)
+        VALUES (?, ?, ?, ?, datetime('now'));
+    `;
+
+    try {
+        const result = await db.run(query, [ArticleID, parentID, userID, content]);
+        console.log("Comment created with ID:", result.lastID);
+        return { success: true, commentID: result.lastID };
+    } catch (error) {
+        console.error("Error creating comment:", error.message);
+        throw error;
+    }
+}
+
+
+
+export async function deleteCommentsByID(commentID) {
+    const db = await getDatabase();
+
+    const query = `
+        DELETE FROM comments
+        WHERE id = ?
+        OR parent_comment_id = ?;
+    `;
+
+    try {
+        const result = await db.run(query, [commentID, commentID]);
+        console.log("Deleted comments count:", result.changes);
+        return { success: true, deletedCount: result.changes };
+    } catch (error) {
+        console.error("Error deleting comment:", error.message);
+        throw error;
+    }
 }
