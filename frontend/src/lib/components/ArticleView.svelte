@@ -9,7 +9,9 @@
   {#if article}
     <div class="article-view">
       <h1>{article.article_title}</h1>
-      <p><em>{article.date}</em></p>
+      <p><em>{article.created_at}</em></p>
+      <p><em>{article.user_name}</em></p>
+      <img src={article.cover_url} alt="">
       <div class="content">{@html article.content}</div>
       {#if articleId}
       <CommentStructure bind:articleId={articleId} parentId={parentId}/>

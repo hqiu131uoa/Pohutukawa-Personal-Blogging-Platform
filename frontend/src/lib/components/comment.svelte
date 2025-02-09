@@ -2,23 +2,32 @@
     import { onMount } from "svelte";
     import Comment from "$lib/components/comment.svelte";
     import { COMMENT_URL } from "$lib/js/api-urls.js";
+
     import { likeComment, unlikeComment, fetchLikes } from "$lib/js/commentsStore.js";
  
 
+    import { current_user } from "$lib/js/stores.js";
 
-    export let comment;  // 传入的评论对象
+
+
+
+    export let comment;
     export let articleId;
+
     export let level = 0;  // 控制嵌套层级
     export let userId;  // making an assumption that this is what i pass down
 
     let likes = 0;
 
+ 
+
+
     let isReplying = false;
     let replyContent = "";
     let showReplies = true;
-    let replies = [];  // 存储子评论
+    let replies = [];  
 
-    // ✅ 组件加载时获取子评论
+
     onMount(fetchReplies);
 
     async function fetchReplies() {
@@ -41,14 +50,15 @@
     async function reply() {
         if (replyContent.trim()) {
             try {
-                const response = await fetch("/api/comments", {
+                const response = await fetch(`${COMMENT_URL}`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
+                    credentials: 'include',
                     body: JSON.stringify({
                         article_id: articleId,
                         parent_comment_id: comment.id,
                         content: replyContent,
-                        user_id: 1,  
+                        user_id: `${current_user.id}`,  
                     }),
                 });
 
@@ -111,8 +121,8 @@
     </button>
 
     <div class="likes">
-        <button on:click={handleLike}>👍 Like ({likes})</button>
-        <button on:click={handleUnlike}>👎 Unlike</button>
+        <button on:click={handleLike}> Like ({likes})</button>
+        <button on:click={handleUnlike}> Unlike</button>
     </div>
 
     {#if isReplying}

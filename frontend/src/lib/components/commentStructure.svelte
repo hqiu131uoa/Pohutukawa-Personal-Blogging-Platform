@@ -41,6 +41,7 @@
     }
 
 
+
     async function addComment() {
         if (!newComment.trim()) return; 
 
@@ -51,7 +52,7 @@
                 body: JSON.stringify({
                     article_id: articleId,
                     content: newComment,
-                    user_id: 1, // 这里应该使用实际的用户ID
+                    user_id: 1, 
                 }),
             });
 

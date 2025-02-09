@@ -1,12 +1,25 @@
 <script>
   import "$lib/css/app.css";
   import { USER_URL } from "$lib/js/api-urls.js";
-  import { invalidateAll } from '$app/navigation'
+  import { invalidateAll } from "$app/navigation";
   import { page } from "$app/stores";
+
+  import { current_user } from "$lib/js/stores.js";
+  import { isLogged } from "$lib/js/stores.js";
+
+
   $: path = $page.url.pathname;
   $: user = data.user;
-  $: isLoggedIn = data.isLoggedIn; 
+  $: isLoggedIn = data.isLoggedIn;
+  $: if (data?.isLoggedIn !== undefined) {
+    $isLogged = data.isLoggedIn;
+  }
+
   export let data;
+  $: if (user !== undefined) {
+    $current_user = user;
+  }
+
   console.log(user);
 
   async function handleLogout() {
@@ -23,28 +36,25 @@
     <li><a href="/" class:active={path === "/"}>Home</a></li>
     <li><a href="/signup" class:active={path === "/signup"}>Sign up</a></li>
     {#if data.isLoggedIn === true}
-     <li><button on:click={handleLogout}>Logout</button></li>
-     {:else}
-     <li><a href="/login" class:active={path.startsWith("/login")}>Login</a></li>
-     {/if}
+      <li><button on:click={handleLogout}>Logout</button></li>
+    {:else}
+      <li><a href="/login" class:active={path.startsWith("/login")}>Login</a></li>
+    {/if}
     <li><a href="/articles" class:active={path === "/articles"}>Artciles</a></li>
     <!-- {#if data.isLoggedIn === true} -->
     <li>
       <a href={isLoggedIn ? "/about" : "/login"} class:active={path === "/about"}>
-        <img width="30" src={user?.avatarUrl || "/favicon.png"} alt="User Icon">
+        <img width="30" src={user?.avatarUrl || "/favicon.png"} alt="User Icon" />
       </a>
     </li>
     <!-- {/if} -->
     <!-- <img width=30 src={user.avatarUrl} alt="userIcon"> -->
-     
   </ul>
-  
 </nav>
 
 <div class="container">
   <slot />
 </div>
-
 
 <style>
   .navbar {
@@ -67,8 +77,4 @@
       }
     }
   }
-
-
-
-
 </style>

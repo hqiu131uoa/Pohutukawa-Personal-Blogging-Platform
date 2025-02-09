@@ -25,10 +25,12 @@ CREATE TABLE users (
 CREATE TABLE articles (
     id integer NOT NULL PRIMARY KEY,
     article_title varchar(50) NOT NULL,
-    date DATE,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT NULL,
     user_name varchar(50),
-    user_id integer,
+    user_id integer NOT NULL,
     content TEXT,  -- add the content (HTML format)
+    cover_url TEXT DEFAULT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
@@ -48,12 +50,24 @@ CREATE TABLE comments (
 
 
 -- Create likes table
+-- CREATE TABLE likes (
+--     user_id integer,
+--     article_id integer,
+--     PRIMARY KEY (user_id, article_id),
+--     FOREIGN KEY (article_id) REFERENCES articles(id),
+--     FOREIGN KEY (user_id) REFERENCES users(id)
+-- );
+
 CREATE TABLE likes (
-    user_id integer,
-    article_id integer,
-    PRIMARY KEY (user_id, article_id),
-    FOREIGN KEY (article_id) REFERENCES articles(id),
-    FOREIGN KEY (user_id) REFERENCES users(id)
+    id integer NOT NULL PRIMARY KEY, 
+    user_id integer NOT NULL,           
+    article_id integer DEFAULT NULL,     
+    comment_id integer DEFAULT NULL,     
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP, 
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE,
+    FOREIGN KEY (comment_id) REFERENCES comments(id) ON DELETE CASCADE,
+    CONSTRAINT unique_like_per_object UNIQUE (user_id, article_id, comment_id) 
 );
 
 
@@ -72,7 +86,7 @@ INSERT INTO users (id, firstName, lastName, passwordHash, username, dob, descrip
 
 -- Insert articles
 
-INSERT INTO articles (id, article_title, date, user_name, user_id, content) VALUES
+INSERT INTO articles (id, article_title, created_at, user_name, user_id, content) VALUES
 (1, 'The Future of Artificial Intelligence', '2025-01-10', 'Alice', 1, 
  '<p><strong>Artificial Intelligence</strong> is transforming the world at an unprecedented pace. 
   From <em>machine learning</em> to <em>natural language processing</em>, AI is influencing every industry.</p>
