@@ -137,7 +137,7 @@
         throw new Error("Signup failed. Please try again.");
         // data.message ||
       }
-      successMessage = "Signup successful! Redirecting...";
+      successMessage = "Signup successfully! Redirecting...";
        setTimeout(() => goto("/login",{ replaceState:true}), 2000); 
       // Redirect after 2 seconds
       
