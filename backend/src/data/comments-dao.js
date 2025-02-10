@@ -63,6 +63,13 @@ export async function createCommentsWithArticleID(ArticleID, parentID, userID, c
     }
 }
 
+export async function getCommentByID(commentID){
+    const db = await getDatabase(); 
+    const result = await db.get("SELECT * FROM comments WHERE id = ?", commentID);   
+    return result; 
+   
+}
+
 
 
 export async function deleteCommentsByID(commentID) {

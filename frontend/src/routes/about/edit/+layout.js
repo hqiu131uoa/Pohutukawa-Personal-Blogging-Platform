@@ -18,3 +18,4 @@ export async function load({ fetch }) {
     return { isLoggedIn: false, error: "Invalid JSON" };
   }
 }
+

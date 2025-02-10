@@ -44,7 +44,7 @@ export const register = async(req,res) =>{
 
         return res.json({message: `Congragulations, successfully create the account! User id is${response.lastID}.`})
         } catch (error) {
-    console.error(error);
+        console.error(error);
     return res.status(500).json({ message: 'Registration failed' });
   }
 };
@@ -103,15 +103,20 @@ export const getUserInfo = async (req,res) =>{
 
 export const updateUser = async(req,res) =>{
     const user = req.user;
+    console.log("user is :",user);
     const updatedUser = req.body;
+    
+    const request_id =parseInt(req.params.id);
+    const data ={...updatedUser,id:request_id};
+    console.log("usersuer",data);
     if(!user){
         return res.json({ message: "User for this id doesn't exeit!"})
     }
-    else if (req.user.id !== req.params.id) {
+    else if (req.user.id !== request_id) {
         return res.status(403).json({ message: 'Forbidden!' });
       }
     else{
-        const response = updateUserData(updatedUser);
+        const response = updateUserData(data);
         return res.json({message: `Congragulations, successfully update the information!`})
 
     }
