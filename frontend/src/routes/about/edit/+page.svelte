@@ -4,7 +4,11 @@
   import { USER_URL } from "$lib/js/api-urls.js";
   import AvatarSelector from "../../../lib/components/AvatarSelector.svelte";
   import { current_user,isLogged } from "$lib/js/stores.js";
+  import { invalidateAll } from "$app/navigation";
 
+  // export let data;
+  // $: user = data.user;
+  // $: isLoggedIn = data.isLoggedIn;
   console.log(user);
   $: user = $current_user;
   $: isLoggedIn = $isLogged;
@@ -86,6 +90,7 @@
     }
 
     successMessage = "Change successfully! Redirecting...";
+    invalidateAll();
     setTimeout(() => goto("/about", { replaceState: true }), 2000);
   }
 

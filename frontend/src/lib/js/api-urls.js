@@ -12,6 +12,8 @@ export const COMMENT_URL = `${BASE_URL}/comments`;
 
 export const AVATAR_URL = `${PUBLIC_IMAGES_URL}/uploads`;
 
+export const LIKE_URL = `${BASE_URL}/likes`;
+
 
 
 // Used for getting / updating info about the currently authenticated user

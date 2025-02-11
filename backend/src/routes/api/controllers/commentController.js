@@ -1,4 +1,4 @@
-import {getCommentsByArticleID,createCommentsWithArticleID,deleteCommentsByID} from "../../../data/comments-dao.js";
+import {getCommentsByArticleID,createCommentsWithArticleID,deleteCommentsByID,getCommentByID} from "../../../data/comments-dao.js";
 
 
 
@@ -23,7 +23,16 @@ export const getAllCommentsWithinArticle = async (req, res) => {
         const comments = await getCommentsByArticleID(articleID, limit, offset,parentID);
 
         if (!comments.comments || comments.comments.length === 0) {
-            return res.status(404).json({ message: "No comments found for this article!" });
+            const commentsArray = Array.isArray(comments) ? comments : [];
+            return res.status(200).json({
+                success: true,
+                data: {...comments,comments:commentsArray},
+                meta: {
+                    totalComments: comments.comments.length,
+                    limit,
+                    offset,
+                },
+            });
         }
 
         return res.status(200).json({
@@ -51,18 +60,18 @@ export const addNewComment = async (req, res) => {
 
       
         if (!req.body) {
-            return res.status(400).json({ message: "Request body is missing." });
+            return res.status(404).json({ message: "Request body is missing." });
         }
 
-        const { article_id, parent_id, content } = req.body;
+        const { article_id, parent_comment_id, content } = req.body;
 
 
-        if (!article_id || typeof article_id !== "string" || !content || typeof content !== "string") {
+        if (!article_id || typeof article_id !== "string"&& typeof article_id !== "number"|| !content || typeof content !== "string") {
             return res.status(400).json({ message: "Missing or invalid required fields: 'article_id' and 'content' must be non-empty strings." });
         }
 
         
-        const parentIdToUse = parent_id ? parent_id : null;
+        const parentIdToUse = parent_comment_id ? parent_comment_id : null;
 
     
         const userId = req.user.id;

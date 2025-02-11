@@ -1,4 +1,4 @@
-import {getUserWithUserID,getUserWithUsername,createUser,updateUserData} from "../../../data/users-dao.js";
+import {getUserWithUserID,getUserWithUsername,createUser,updateUserData,deleteUserAccount} from "../../../data/users-dao.js";
 import {verifyPassword,hashPassword} from "../../../data/password-utils.js";
 import { createUserJWT } from "../../../data/utils/jwt-utils.js";
 
@@ -44,7 +44,7 @@ export const register = async(req,res) =>{
 
         return res.json({message: `Congragulations, successfully create the account! User id is${response.lastID}.`})
         } catch (error) {
-    console.error(error);
+        console.error(error);
     return res.status(500).json({ message: 'Registration failed' });
   }
 };
@@ -103,15 +103,20 @@ export const getUserInfo = async (req,res) =>{
 
 export const updateUser = async(req,res) =>{
     const user = req.user;
+    console.log("user is :",user);
     const updatedUser = req.body;
+    
+    const request_id =parseInt(req.params.id);
+    const data ={...updatedUser,id:request_id};
+    console.log("usersuer",data);
     if(!user){
         return res.json({ message: "User for this id doesn't exeit!"})
     }
-    else if (req.user.id !== req.params.id) {
+    else if (req.user.id !== request_id) {
         return res.status(403).json({ message: 'Forbidden!' });
       }
     else{
-        const response = updateUserData(updatedUser);
+        const response = updateUserData(data);
         return res.json({message: `Congragulations, successfully update the information!`})
 
     }
@@ -119,7 +124,42 @@ export const updateUser = async(req,res) =>{
 
 };
 
-export const deleteUser = (req,res) =>{
+// 确保路径正确
 
+export const deleteUserAccountController = async (req, res) => {
+  // 从认证中间件获取 token 验证通过的用户信息
+  const user = req.user;
+  const request_id = parseInt(req.params.id);
+
+  if (!user) {
+    return res.status(401).json({ message: "User not authenticated." });
+  }
+  // 确保用户只能删除自己的账户
+  if (user.id !== request_id) {
+    return res.status(403).json({ message: 'Forbidden! You cannot delete another user.' });
+  }
+
+  // 从请求体中获取密码
+  const { password } = req.body;
+  if (!password) {
+    return res.status(400).json({ message: "Password is required to delete the account." });
+  }
+
+  try {
+    // 使用 argon2 验证密码，注意：user.password 应该是数据库中存储的哈希密码
+    const isValid = await verifyPassword(user.password, password);
+    if (!isValid) {
+      return res.status(403).json({ message: "Password is incorrect." });
+    }
+
+    // 密码验证通过后，调用 DAO 方法删除用户记录
+    await deleteUserAccount(request_id);
+    return res.json({ message: "Account deleted successfully." });
+  } catch (error) {
+    console.error("Error deleting account:", error);
+    return res.status(500).json({ message: error.message });
+  }
 };
+
+
 
