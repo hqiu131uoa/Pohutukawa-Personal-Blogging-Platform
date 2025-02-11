@@ -1,4 +1,4 @@
-import {getArticleWithArticleID, getArticleWithArticleTitle, getArticleFromAuthorID,getArticleByDate,createArticle} from "../../../data/articles-dao.js";
+import {getArticleWithArticleID, getArticleWithArticleTitle, getArticleFromAuthorID,getArticleByDate,createArticle,updateArticleWithNewData} from "../../../data/articles-dao.js";
 
 
 
@@ -79,7 +79,11 @@ export const updateArticle = async (req, res) => {
     if (!article) {
       return res.status(404).json({ message: "Article not found." });
     }
-    if (article.user_id !== user.id) {
+    console.log("to see the package from the frontend:",req.body);
+    console.log("to see the userID from the frontend:",user.id);
+    console.log("to see the AUTHORID from the frontend:",article.user_id);
+    if (article[0].user_id !== user.id) {
+
       return res.status(403).json({ message: "Forbidden! You can only update your own articles." });
     }
   
@@ -96,7 +100,9 @@ export const updateArticle = async (req, res) => {
     };
   
     try {
+      console.log("BeforeUpdatedData print:",updatedData);
       const updateResult = await updateArticleWithNewData(updatedData);
+      console.log("updatedData print:",updateResult);
       return res.json(updateResult);
     } catch (error) {
       console.error("Error updating article:", error);

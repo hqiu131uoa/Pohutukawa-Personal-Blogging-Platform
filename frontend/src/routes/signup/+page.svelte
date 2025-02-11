@@ -2,11 +2,11 @@
   import { USER_URL } from "$lib/js/api-urls.js";
   import { onMount } from "svelte";
   // import { debounce } from "lodash";
-   import {goto} from "$app/navigation"
-   import AvatarSelector from "../../lib/components/AvatarSelector.svelte";
+  import { goto } from "$app/navigation";
+  import AvatarSelector from "../../lib/components/AvatarSelector.svelte";
 
-   import pkg from 'lodash';
-    const {debounce} = pkg;
+  import pkg from "lodash";
+  const { debounce } = pkg;
 
   // to create variables
 
@@ -24,8 +24,7 @@
   let selectedDay = "";
   let formattedBirthdate = "";
   let description = "";
-  let avatar = null; 
-
+  let avatar = null;
 
   let errorMessage = "";
   let successMessage = "";
@@ -43,7 +42,13 @@
 
     isLoading = true;
     try {
-      const response = await fetch(`${USER_URL}check-username?username=${usernameV}`);
+      // const response = await fetch(`${USER_URL}check-username?username=${usernameV}`);
+      const response = await fetch(
+        `${USER_URL}/check-username?username=${encodeURIComponent(usernameV)}`
+      );
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
       const result = await response.json();
       isAvailable = result.available;
       message = result.message;
@@ -87,36 +92,33 @@
     const isPasswordValid = passwordV.length >= 6;
     const isRepeatedPasswordValid = passwordsMatchV && repeatedPasswordV.length > 0;
 
-    if ( isPasswordValid && isRepeatedPasswordValid) {
+    if (isPasswordValid && isRepeatedPasswordValid) {
       handleSending();
     } else {
       errorMessage = "Information not completed yet. Please try again!";
     }
   }
 
-
   //If we begin to send register data to the backend
   async function handleSending() {
     const formData = new FormData();
 
-   
-    formData.append('username', usernameV);
-    formData.append('password', passwordV);
-    formData.append('firstName', firstName);
-    formData.append('lastName', lastName);
-    formData.append('dob', formattedBirthdate);
-    formData.append('description', description);
+    formData.append("username", usernameV);
+    formData.append("password", passwordV);
+    formData.append("firstName", firstName);
+    formData.append("lastName", lastName);
+    formData.append("dob", formattedBirthdate);
+    formData.append("description", description);
 
-    
     if (avatar instanceof File) {
-    formData.append("avatar", avatar); 
+      formData.append("avatar", avatar);
     } else if (typeof avatar === "string") {
-    formData.append("avatarUrl", avatar); 
+      formData.append("avatarUrl", avatar);
     }
 
     for (let pair of formData.entries()) {
-     console.log(pair[0], pair[1]); 
-  }
+      console.log(pair[0], pair[1]);
+    }
 
     try {
       const response = await fetch(`${USER_URL}/register`, {
@@ -138,22 +140,17 @@
         // data.message ||
       }
       successMessage = "Signup successfully! Redirecting...";
-       setTimeout(() => goto("/login",{ replaceState:true}), 2000); 
+      setTimeout(() => goto("/login", { replaceState: true }), 2000);
       // Redirect after 2 seconds
-      
-      ;
     } catch (error) {
       errorMessage = error.message; // Set error message next to button
     }
   }
 
   function handleAvatarSelected(event) {
-    avatar = event.detail.avatar; 
-    console.log('Selected Avatar:', avatar);
+    avatar = event.detail.avatar;
+    console.log("Selected Avatar:", avatar);
   }
-
-
-
 </script>
 
 <svelte:head>
@@ -162,60 +159,60 @@
 
 <h1>Sign up</h1>
 <div>
-<form>
-  <label for="input-firstname">First Name:</label>
-  <input
-    id="input-firstname"
-    type="text"
-    placeholder="First Name"
-    name="firstName"
-    required
-    bind:value={firstName}
-  />
+  <form>
+    <label for="input-firstname">First Name:</label>
+    <input
+      id="input-firstname"
+      type="text"
+      placeholder="First Name"
+      name="firstName"
+      required
+      bind:value={firstName}
+    />
 
-  <label for="input-lastname">Last Name:</label>
-  <input
-    id="input-lastname"
-    type="text"
-    placeholder="Last Name"
-    name="lastName"
-    required
-    bind:value={lastName}
-  />
-  
-      <label for="year">Year:</label>
-      <select id="year" bind:value={selectedYear}>
-        <option value="">Year</option>
-        {#each years as year}
-          <option value={year}>{year}</option>
-        {/each}
-      </select>
-  
-      <label for="month">Month:</label>
-      <select id="month" bind:value={selectedMonth}>
-        <option value="">Month</option>
-        {#each months as month}
-          <option value={month}>{month}</option>
-        {/each}
-      </select>
-  
-      <label for="day">Day:</label>
-      <select id="day" bind:value={selectedDay} disabled={!selectedYear || !selectedMonth}>
-        <option value="">Day</option>
-        {#each days as day}
-          <option value={day}>{day}</option>
-        {/each}
-      </select>
+    <label for="input-lastname">Last Name:</label>
+    <input
+      id="input-lastname"
+      type="text"
+      placeholder="Last Name"
+      name="lastName"
+      required
+      bind:value={lastName}
+    />
 
-  <label for="description">Self-Description:</label>
-  <textarea
-    id="description"
-    bind:value={description}
-    required
-    placeholder="About yourself (at least 10 characters)"
-  ></textarea>
+    <label for="year">Year:</label>
+    <select id="year" bind:value={selectedYear}>
+      <option value="">Year</option>
+      {#each years as year}
+        <option value={year}>{year}</option>
+      {/each}
+    </select>
 
-  <label for="input-username">Username:</label>
+    <label for="month">Month:</label>
+    <select id="month" bind:value={selectedMonth}>
+      <option value="">Month</option>
+      {#each months as month}
+        <option value={month}>{month}</option>
+      {/each}
+    </select>
+
+    <label for="day">Day:</label>
+    <select id="day" bind:value={selectedDay} disabled={!selectedYear || !selectedMonth}>
+      <option value="">Day</option>
+      {#each days as day}
+        <option value={day}>{day}</option>
+      {/each}
+    </select>
+
+    <label for="description">Self-Description:</label>
+    <textarea
+      id="description"
+      bind:value={description}
+      required
+      placeholder="About yourself (at least 10 characters)"
+    ></textarea>
+
+    <label for="input-username">Username:</label>
     <input
       id="input-username"
       type="text"
@@ -235,7 +232,7 @@
     {/if}
     <br />
 
-  <label for="input-password">Password:</label>
+    <label for="input-password">Password:</label>
     <input
       id="input-password"
       type="password"
@@ -247,29 +244,29 @@
     {#if passwordV.length <= 5 && passwordV.length > 0}
       <span class="errorMessage">Your password must be at least six characters long</span>
     {/if}
-  <label for="repeat-password">Repeat password:</label>
+    <label for="repeat-password">Repeat password:</label>
     <input
-    id="repeat-password"
-    type="password"
-    name="repeatPassword"
-    required
-    autocomplete="new-password"
-    bind:value={repeatedPasswordV}
-  />
-  {#if passwordsMatchV == false && repeatedPasswordV.length > 0}
-    <span class="errorMessage">Passwords must match!</span>
-  {/if}
+      id="repeat-password"
+      type="password"
+      name="repeatPassword"
+      required
+      autocomplete="new-password"
+      bind:value={repeatedPasswordV}
+    />
+    {#if passwordsMatchV == false && repeatedPasswordV.length > 0}
+      <span class="errorMessage">Passwords must match!</span>
+    {/if}
 
-  <AvatarSelector on:avatarSelected={handleAvatarSelected}/>
+    <AvatarSelector on:avatarSelected={handleAvatarSelected} />
 
-  <button on:click={handleSubmit}>Submit</button>
-  <span class="errorMessage">{errorMessage}</span>
-</form>
+    <button on:click={handleSubmit}>Submit</button>
+    <span class="errorMessage">{errorMessage}</span>
+  </form>
 </div>
 <p class="successMessage">{successMessage}</p>
 
 <style>
-   div {
+  div {
     display: flex;
   }
 
