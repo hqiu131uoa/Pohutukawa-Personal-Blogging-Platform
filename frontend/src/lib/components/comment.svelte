@@ -2,8 +2,14 @@
     import { onMount } from "svelte";
     import Comment from "$lib/components/comment.svelte";
     import { COMMENT_URL } from "$lib/js/api-urls.js";
+    import { tick } from "svelte";
+    import { createEventDispatcher} from "svelte";
+    import Likes from '$lib/components/Likes.svelte';
+    
 
-    import { likeComment, unlikeComment, fetchLikes } from "$lib/js/commentsStore.js";
+
+
+    
  
 
     import { current_user } from "$lib/js/stores.js";
@@ -14,21 +20,22 @@
     export let comment;
     export let articleId;
 
-    export let level = 0;  // 控制嵌套层级
-    export let userId;  // making an assumption that this is what i pass down
+    export let level = 0;  
+    // export let userId;  // making an assumption that this is what i pass down
 
-    let likes = 0;
+    // let likes = 0;
 
- 
 
 
     let isReplying = false;
     let replyContent = "";
     let showReplies = true;
     let replies = [];  
+    const dispatch = createEventDispatcher();
 
 
-    onMount(fetchReplies);
+
+    // onMount(fetchReplies);
 
     async function fetchReplies() {
         try {
@@ -39,7 +46,7 @@
             return;
         }
             const data = await response.json();
-            replies = data.data.comments || [];
+            replies = [...data.data.comments || []]; 
             console.log(replies);
         } catch (error) {
             console.error("Failed to fetch replies:", error);
@@ -62,6 +69,7 @@
                     }),
                 });
 
+
                 if (response.ok) {
                     replyContent = "";
                     isReplying = false;
@@ -74,10 +82,14 @@
     }
 
     async function deleteComment(id) {
+        console.log("dasdad",replies);
         try {
-            const response = await fetch(`/api/comments/${id}`, { method: "DELETE" });
+            const response = await fetch(`${COMMENT_URL}/${id}`, { method: "DELETE", credentials: 'include'});
             if (response.ok) {
-                replies = replies.filter(reply => reply.id !== id);  
+                dispatch("delete", { id });
+                await fetchReplies(); 
+                await tick();  
+                console.log("d12323",replies);
             }
         } catch (error) {
             console.error("Error deleting comment:", error);
@@ -91,19 +103,19 @@
         }
     }
 
-    onMount(async () => {
-        likes = await fetchLikes(comment.id);
-    });
+    // onMount(async () => {
+    //     likes = await fetchLikes(comment.id);
+    // });
 
-    function handleLike() {
-        likeComment(comment.id, userId);
-        likes += 1;
-    }
+    // function handleLike() {
+    //     likeComment(comment.id, userId);
+    //     likes += 1;
+    // }
 
-    function handleUnlike() {
-        unlikeComment(comment.id, userId);
-        likes = Math.max(0, likes - 1);
-    }
+    // function handleUnlike() {
+    //     unlikeComment(comment.id, userId);
+    //     likes = Math.max(0, likes - 1);
+    // }
 
 </script>
 
@@ -116,14 +128,17 @@
 
     <button on:click={() => isReplying = !isReplying}>Reply</button>
     <button on:click={() => deleteComment(comment.id)}>Delete</button>
-    <button on:click={() => showReplies = !showReplies}>
+    <button on:click={() => showReplies = !showReplies} disabled={!replies || replies.length === 0}>
         {showReplies ? "Hide Replies" : "Show Replies"}
     </button>
 
-    <div class="likes">
+    <Likes type="comment" objectId={comment.id} />
+
+
+    <!-- <div class="likes">
         <button on:click={handleLike}> Like ({likes})</button>
         <button on:click={handleUnlike}> Unlike</button>
-    </div>
+    </div> -->
 
     {#if isReplying}
         <textarea bind:value={replyContent} placeholder="Write a reply..."></textarea>
@@ -132,11 +147,9 @@
 
     {#if showReplies}
         {#if Array.isArray(replies) && replies.length > 0}
-            {#each replies as reply}
+            {#each replies as reply(reply.id)}
                 <Comment comment={reply} bind:articleId={articleId} />
             {/each}
-        {:else}
-                <p>No replies</p>
         {/if}
     {/if}
 </div>
@@ -154,13 +167,13 @@
     .time {
         font-style: italic;
     }
-    .likes {
+    /* .likes {
         margin-top: 5px;
     }
     .likes button {
         margin-right: 5px;
         cursor: pointer;
-    }
+    } */
     
 </style>
 

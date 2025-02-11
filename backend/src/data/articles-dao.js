@@ -52,25 +52,21 @@ export async function createArticle(Article){
     throw error;
 }}
 
-export async function updateArticleWithNewData(updatedArticle){
+export async function updateArticleWithNewData(updatedArticle) {
     const db = await getDatabase();
+    const result = await db.run(
+      `UPDATE articles 
+       SET article_title = ?, content = ?, updated_at = CURRENT_TIMESTAMP 
+       WHERE id = ?`,
+      [updatedArticle.article_title, updatedArticle.content, updatedArticle.id]
+    );
+    return { message: 'Article updated successfully', changes: result.changes };
+  }
 
-    const updateArticleRusult = await db.run(
-        `UPDATE articles SET article_title = ?, content = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-            updatedArticle.article_title,
-            updatedArticle.content,
-            updatedArticle.id
-          );
-
-    return { message: 'Article updated successfully', changes: updateArticleRusult.changes };
-
-}
-
-export async function deleteArticleByArticleId(ArticleId){
+export async function deleteArticleByArticleId(articleId) {
     const db = await getDatabase();
-    const result = await db.run(`DELETE FROM articles WHERE id = ?`, ArticleId);
-
-    return { message: 'Article deleted successfully', changes: result.changes };
-
-}
-
+    const result = await db.run(
+      `DELETE FROM articles WHERE id = ?`,
+      [articleId]
+    );
+    return { message: 'Article deleted successfully', changes: result.changes };}

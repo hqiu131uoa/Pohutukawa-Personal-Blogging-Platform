@@ -2,10 +2,15 @@
     import { onMount } from "svelte";
     import Comment from "$lib/components/comment.svelte";
     import { COMMENT_URL } from "$lib/js/api-urls.js";
+    import { current_user,isLogged } from "$lib/js/stores.js";
+    import { invalidateAll } from "$app/navigation";
+
+
 
 
     export let articleId;
     export let parentId;
+    
     console.log("Received articleId:", articleId);
     let newComment = "";
     let showComments = true;
@@ -15,6 +20,7 @@
     let limit = 10;
     let totalComments = 0;
     let isLoading = false;
+   
 
   
 
@@ -46,19 +52,24 @@
         if (!newComment.trim()) return; 
 
         try {
-            const response = await fetch("/api/comments", {
+            const response = await fetch(`${COMMENT_URL}`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
+                credentials: "include",
                 body: JSON.stringify({
                     article_id: articleId,
                     content: newComment,
-                    user_id: 1, 
+                    // user_id: $current_user, 
+                    parent_comment_id: parentId
                 }),
             });
+
+           
 
             if (response.ok) {
                 newComment = "";
                 fetchComments(currentPage); 
+                invalidateAll();
             }
         } catch (error) {
             console.error("Error adding comment:", error);
@@ -76,6 +87,10 @@
     }
 }
 
+    function handleDelete(event) {
+    const deletedId = event.detail.id;
+    comments = comments.filter(comment => comment.id !== deletedId);}
+
 
  
 </script>
@@ -91,8 +106,8 @@
             <button on:click={addComment}>Post Comment</button>
         </div>
 
-        {#each comments as comment}
-            <Comment comment={comment} bind:articleId={articleId} />
+        {#each comments as comment (comment.id)}
+            <Comment comment={comment} bind:articleId={articleId} on:delete={handleDelete} />
         {/each}
     {/if}
 </div>

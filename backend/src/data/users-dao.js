@@ -94,6 +94,10 @@ export async function countUserNumber(){
 export async function updateUserData(updatedUserData){
     const db = await getDatabase();
     const user = await db.get("SELECT * FROM Users WHERE id = ?", parseInt(updatedUserData.id));
+    console.log("userdataidis",updatedUserData.id);
+    console.log("userthereis",user);
+    console.log("user_password_hash:",user.passwordHash);
+    console.log("user description",updatedUserData.description);
     // if(!user){
     //   return res.status(404).json({ message: 'User not found' });
     // }
@@ -114,9 +118,13 @@ export async function updateUserData(updatedUserData){
 
 }
 
-export async function deleteUserAccount(id){
-    const db = await getDatabase();
-    
+export async function deleteUserAccount(id) {
+  const db = await getDatabase();
+  const query = `DELETE FROM users WHERE id = ?`;
+  try {
+    const result = await db.run(query, [id]);
+    return result; 
+  } catch (error) {
+    throw error;
+  }
 }
-
-
