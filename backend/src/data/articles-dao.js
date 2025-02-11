@@ -1,15 +1,65 @@
 import { getDatabase} from "./database.js";
 
-export async function getArticleWithArticleTitle(article_title){
-    const db = await getDatabase();
-    if(article_title){
-    const articles = await db.all("SELECT * FROM articles WHERE article_title = ?", article_title);
-    return articles;
-    }else{
-    const  articles = await db.all("SELECT * FROM articles ORDER BY created_at DESC LIMIT 10");
-    return articles;
+export async function getAllArticle({ search, searchType, author, timeRange, orderBy, limit, offset }) {
+  const db = await getDatabase();
+  
+  // **使用 LEFT JOIN 计算每篇文章的点赞数**
+  let query = `
+    SELECT articles.*, 
+           COUNT(likes.id) AS like_count
+    FROM articles
+    LEFT JOIN likes ON articles.id = likes.article_id
+    WHERE 1=1
+  `;
+  let params = [];
+
+  // **搜索条件**
+  if (search) {
+    if (searchType === "username") {
+      query += " AND user_name LIKE ?";
+    } else {
+      query += " AND article_title LIKE ?";
     }
-    
+    params.push(`%${search}%`);
+  }
+
+  // **按作者搜索**
+  if (author) {
+    query += " AND user_name = ?";
+    params.push(author);
+  }
+
+  // **时间范围过滤**
+  if (timeRange === "week") {
+    query += " AND created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)";
+  } else if (timeRange === "month") {
+    query += " AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)";
+  }
+
+  // **分组统计每篇文章的点赞数**
+  query += " GROUP BY articles.id";
+
+  // **排序**
+  if (orderBy === "likes") {
+    query += " ORDER BY like_count DESC"; // 按点赞数降序
+  } else if (orderBy === "oldest") {
+    query += " ORDER BY created_at ASC";
+  } else if (orderBy === "az") {
+    query += " ORDER BY article_title ASC";
+  } else if (orderBy === "za") {
+    query += " ORDER BY article_title DESC";
+  } else {
+    query += " ORDER BY created_at DESC"; // 默认按时间降序
+  }
+
+  // **分页**
+  query += " LIMIT ? OFFSET ?";
+  params.push(parseInt(limit), parseInt(offset));
+
+  console.log("SQL Query:", query);
+  console.log("Params:", params);
+
+  return db.all(query, params);
 }
 
 

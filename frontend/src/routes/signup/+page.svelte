@@ -34,32 +34,39 @@
   // real-time userName check function
 
   const checkUsername = async () => {
-    if (!usernameV.trim()) {
-      isAvailable = null;
-      message = "";
-      return;
+  if (!usernameV.trim()) {
+    isAvailable = null;
+    message = "";
+    return;
+  }
+
+  isLoading = true;
+  try {
+    const url = `${USER_URL}/check-username?username=${encodeURIComponent(usernameV)}`;
+    console.log("Fetching URL:", url);
+
+    const response = await fetch(url);
+
+    console.log("Raw response status:", response.status);
+    console.log("Raw response headers:", [...response.headers.entries()]);
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
 
-    isLoading = true;
-    try {
-      // const response = await fetch(`${USER_URL}check-username?username=${usernameV}`);
-      const response = await fetch(
-        `${USER_URL}/check-username?username=${encodeURIComponent(usernameV)}`
-      );
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      const result = await response.json();
-      isAvailable = result.available;
-      message = result.message;
-    } catch (err) {
-      console.error("Error checking username:", err);
-      message = "Error checking username.";
-    } finally {
-      isLoading = false;
-    }
-  };
+    // 直接调用 response.json() 获取解析后的对象
+    const result = await response.json();
+    console.log("Parsed JSON:", result);
 
+    isAvailable = result.available;
+    message = result.message;
+  } catch (err) {
+    console.error("Error checking username:", err);
+    message = "Error checking username.";
+  } finally {
+    isLoading = false;
+  }
+};
   const debouncedCheck = debounce(() => {
     checkUsername();
   }, 300);

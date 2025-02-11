@@ -75,7 +75,8 @@ export async function createUser(registerData){
 export async function getUserWithUsername(username){
     const db = await getDatabase();
     const user = await db.get("SELECT * FROM Users WHERE username = ?", username);
-    return user;
+    console.log("Query result for username:", username, "=>", user); 
+    return user || null;;
 
 }
 

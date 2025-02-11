@@ -4,16 +4,30 @@ import { createUserJWT } from "../../../data/utils/jwt-utils.js";
 
 
 
-export const checkName = async(req,res) =>{
-    const user = getUserWithUsername (req.query.username);
+export const checkName = async (req, res) => {
+  try {
+      console.log("Received username check request for:", req.query.username);
+      const user = await getUserWithUsername(req.query.username);
+      console.log("Database result:", user);
 
-    if(user){
-        return res.json({message: "The username is taken!"}) ;
-    }else{
-        return res.json({available: true, message: "Username is available" })
-    }
-    
-}
+      let result;
+      if (user) {
+          result = { available: false, message: "The username is taken!" };
+          console.log("Username is taken.");
+      } else {
+          result = { available: true, message: "Username is available" };
+          console.log("Username is available.");
+      }
+      
+      // 设置禁止缓存，确保响应不被缓存
+      res.set('Cache-Control', 'no-store');
+      console.log("Sending response:", result);
+      return res.json(result);
+  } catch (error) {
+      console.error("Error checking username:", error);
+      return res.status(500).json({ error: "Internal Server Error" });
+  }
+};
 
 
 

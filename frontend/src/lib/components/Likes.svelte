@@ -1,19 +1,24 @@
-
 <script>
-    import { onMount } from 'svelte';
-    import {LIKE_URL} from "$lib/js/api-urls.js";
+  import { onMount } from 'svelte';
+  import { LIKE_URL } from "$lib/js/api-urls.js";
 
+  export let type;      // "article" 或 "comment"
+  export let objectId;  // 文章或评论的 ID
+  export let initialLikes = 0; // 初始点赞数
 
-    export let type;      // "article" 或 "comment"
-    export let objectId;  // 文章或评论的 ID
-    export let initialLikes = 0; // 可选：初始点赞数
-  
-    let likes = initialLikes;
-    let error = '';
-    let loading = false;
-    let hasLiked = false;
-  
-  // 根据 type 获取点赞数
+  let likes = initialLikes;
+  let error = '';
+  let loading = false;
+  let hasLiked = false;
+
+  // 监听 objectId 变化时重新获取点赞数据
+  $: if (objectId) {
+    likes = 0;       // 先重置点赞数，避免残留
+    hasLiked = false; // 先重置点赞状态
+    fetchLikes();
+    checkIfLiked();
+  }
+
   async function fetchLikes() {
     try {
       let res;
@@ -33,7 +38,6 @@
     }
   }
 
- 
   async function checkIfLiked() {
     try {
       let res;
@@ -56,14 +60,8 @@
     }
   }
 
-  
-  onMount(() => {
-    fetchLikes();
-    checkIfLiked();
-  });
-
   async function handleLike() {
-    if (hasLiked) return; // 如果已经点赞，则直接返回
+    if (hasLiked) return;
     try {
       loading = true;
       let res;
@@ -85,7 +83,7 @@
       const data = await res.json();
       if (res.ok && data.success) {
         likes += 1;
-        hasLiked = true; // 成功点赞后设置标志
+        hasLiked = true;
       } else {
         error = data.message || 'Failed to like';
       }
@@ -97,7 +95,7 @@
   }
 
   async function handleUnlike() {
-    if (!hasLiked) return; // 如果还没有点赞，则不能取消点赞
+    if (!hasLiked) return;
     try {
       loading = true;
       let res;
@@ -130,20 +128,20 @@
     }
   }
 </script>
+
 <div class="likes-component">
-    <p>Likes: {likes}</p>
-    <!-- 单个按钮，根据 hasLiked 状态切换点击事件 -->
-    <button class="like-button" on:click={hasLiked ? handleUnlike : handleLike} disabled={loading}>
-      {#if hasLiked}
-        <span class="heart liked">♥</span>
-      {:else}
-        <span class="heart">♡</span>
-      {/if}
-    </button>
-    {#if error}
-      <p class="error">{error}</p>
+  <p>Likes: {likes}</p>
+  <button class="like-button" on:click={hasLiked ? handleUnlike : handleLike} disabled={loading}>
+    {#if hasLiked}
+      <span class="heart liked">♥</span>
+    {:else}
+      <span class="heart">♡</span>
     {/if}
-  </div>
+  </button>
+  {#if error}
+    <p class="error">{error}</p>
+  {/if}
+</div>
   
   <style>
     .likes-component {

@@ -5,7 +5,8 @@ import upload from '../../middleware/multer-middleware.js';
 
 
 const router = express.Router();
-// you can't put the /me router under the /:id ,otherwise,there will be some issues.
+// you can't put the /me /check-userrouter under the /:id , otherwise,there will be some issues(empty body).
+router.get(`/check-username`,userController.checkName);
 router.get('/me',requiresAuthentication,(req,res) =>{
     if (req.user) {
         return res.json({ isLoggedIn: true, user: req.user });
@@ -19,7 +20,6 @@ router.post('/logout', userController.logout);
 router.get('/:id', userController.getUserInfo);
 router.patch('/:id', requiresAuthentication, userController.updateUser);
 // router.delete('/:id', requiresAuthentication, userController.deleteUser);
-router.get(`/check-username`,userController.checkName);
 router.delete('/:id', requiresAuthentication, userController.deleteUserAccountController);
 
 

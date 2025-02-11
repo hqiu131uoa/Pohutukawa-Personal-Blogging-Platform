@@ -19,23 +19,25 @@
  
   
   const fetchLatestArticles = async () => {
-    try {
-      const response = await fetch(`${ARTICLE_URL}?limit=5&sort=newest`);
-      const data = await response.json();
+  try {
+    // 使用 orderBy 而非 sort
+    const response = await fetch(`${ARTICLE_URL}?limit=5&orderBy=newest`);
+    const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to fetch latest articles.");
-      }
-
-      articles = data;  
-    } catch (error) {
-      console.error("Error fetching latest articles:", error);
-      defaultArticles = [];
-    } finally {
-      isLoading = false;
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to fetch latest articles.");
     }
-  };
 
+    // 注意这里如果后端返回 { articles, page, limit }，需要取出 articles 数组
+    articles = data.articles;  
+  } catch (error) {
+    console.error("Error fetching latest articles:", error);
+    // 防止 articles 为空或为 null
+    articles = [];
+  } finally {
+    isLoading = false;
+  }
+};
   // Fetch latest articles 
   onMount(() => {
     fetchLatestArticles();
@@ -44,19 +46,23 @@
 
 <div class="article-navbar">
   <h2>Latest Articles</h2>
-  {#if isLoading}articles&&
-    <p>Loading...</p>
-  {:else if (articles!=undefined) && articles.length > 0}
-    <ul>
-      {#each articles as article}
+  {#if isLoading}
+  <p>Loading...</p>
+{:else if articles && articles.length > 0}
+  <ul>
+    {#each articles as article (article.id)}
+      {#if article}
         <li>
-          <button class="link-button" on:click={() => onArticleSelected(article)}>{article.article_title}</button>
+          <button class="link-button" on:click={() => onArticleSelected(article)}>
+            {article.article_title}
+          </button>
         </li>
-      {/each}
-    </ul>
-  {:else}
-    <p>No article matches.</p>
-  {/if}
+      {/if}
+    {/each}
+  </ul>
+{:else}
+  <p>No article matches.</p>
+{/if}
 </div>
 
 <style>
