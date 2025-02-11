@@ -89,11 +89,14 @@
     </div>
   </div>
   
-  <slot class="content" />
+  <div class="content">
+    <slot />
+  </div>
 </div>
 
 <style>
   .container {
+    
     display: flex;
     justify-content: flex-start;
     align-self: start;
