@@ -15,12 +15,15 @@ router.get('/me',requiresAuthentication,(req,res) =>{
       }});
 
 router.post('/register',upload.single('avatar'), userController.register);
+router.get('/', requiresAuthentication, userController.getAllUsersController);
 router.post('/login', userController.login);
 router.post('/logout', userController.logout);
 router.get('/:id', userController.getUserInfo);
 router.patch('/:id', requiresAuthentication, userController.updateUser);
 // router.delete('/:id', requiresAuthentication, userController.deleteUser);
 router.delete('/:id', requiresAuthentication, userController.deleteUserAccountController);
+
+router.post('/admin/login', userController.adminLogin);
 
 
 
