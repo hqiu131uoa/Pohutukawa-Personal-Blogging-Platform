@@ -1,6 +1,11 @@
 package ictgradschool.industry.swing.Javaswinginterface;
 
 import javax.swing.*;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.JTableHeader;
+import javax.swing.table.TableCellRenderer;
+import javax.swing.table.TableColumnModel;
+
 import java.awt.*;
 import java.io.*;
 import java.net.HttpURLConnection;
@@ -21,12 +26,41 @@ public class UserTablePanel extends JPanel {
         setLayout(new BorderLayout());
         tableModel = new UserTableModel();
         userTable = new JTable(tableModel);
+
+        // columnModel
+        TableColumnModel columnModel = userTable.getColumnModel();
+        columnModel.getColumn(0).setPreferredWidth(20); // ID 
+        columnModel.getColumn(4).setPreferredWidth(350); // Description
+        columnModel.getColumn(5).setPreferredWidth(80); // Authored Articles
+
+        // row color
+        userTable.setDefaultRenderer(Object.class, new TableCellRenderer() {
+            private final DefaultTableCellRenderer renderer = new DefaultTableCellRenderer();
+
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+                Component c = renderer.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                if (!isSelected) {
+                    c.setBackground(row % 2 == 0 ? new Color(230, 230, 230) : Color.WHITE);
+                }
+                c.setFont(new Font("Arial", Font.PLAIN, 14));
+                return c;
+            }
+        });
+
+        // header font
+        JTableHeader header = userTable.getTableHeader();
+        header.setFont(new Font("Arial", Font.BOLD, 14));
+
+
         JScrollPane scrollPane = new JScrollPane(userTable);
         add(scrollPane, BorderLayout.CENTER);
 
         JPanel buttonPanel = new JPanel();
         refreshButton = new JButton("Refresh");
+        refreshButton.setPreferredSize(new Dimension(150, 40)); // resize button
         deleteButton = new JButton("Delete Selected User");
+        deleteButton.setPreferredSize(new Dimension(150, 40)); // resize button
         buttonPanel.add(refreshButton);
         buttonPanel.add(deleteButton);
         add(buttonPanel, BorderLayout.SOUTH);
