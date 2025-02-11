@@ -4,7 +4,16 @@ import { hashPassword, verifyPassword } from "./password-utils.js";
 
 // const db = await getDatabase();
 
-
+export async function getAllUsers() {
+  const db = await getDatabase();
+  const query = `SELECT id, firstName, lastName, username, dob, description, avatarUrl, isAdmin, createdAt FROM users`;
+  try {
+    const users = await db.all(query);
+    return users;
+  } catch (error) {
+    throw error;
+  }
+}
 
 // set the user register requirments.
 const registerUserSchema = yup
@@ -75,7 +84,8 @@ export async function createUser(registerData){
 export async function getUserWithUsername(username){
     const db = await getDatabase();
     const user = await db.get("SELECT * FROM Users WHERE username = ?", username);
-    return user;
+    console.log("Query result for username:", username, "=>", user); 
+    return user || null;;
 
 }
 

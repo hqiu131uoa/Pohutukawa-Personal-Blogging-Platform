@@ -58,9 +58,9 @@
 
 <style>
   .navbar {
-    background-color: rgb(42, 139, 70);
-    padding-left: 20px;
-    padding-right: 20px;
+    /* background-color: rgb(42, 139, 70); */
+    /* padding-left: 20px;
+    padding-right: 20px; */
     box-shadow: 0 5px 3px lightgray;
     display: flex;
     list-style: none;
@@ -76,5 +76,6 @@
         background-color: rgba(255, 255, 255, 0.2);
       }
     }
+    
   }
 </style>

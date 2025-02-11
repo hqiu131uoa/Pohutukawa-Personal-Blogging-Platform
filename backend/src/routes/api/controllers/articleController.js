@@ -1,13 +1,37 @@
-import {getArticleWithArticleID, getArticleWithArticleTitle, getArticleFromAuthorID,getArticleByDate,createArticle,updateArticleWithNewData} from "../../../data/articles-dao.js";
+import {getArticleWithArticleID, getAllArticle, getArticleFromAuthorID,getArticleByDate,createArticle,updateArticleWithNewData} from "../../../data/articles-dao.js";
 
 
 
-export const getArticle = async(req,res)=>{
 
-    return res.json(await getArticleWithArticleTitle(req.query.title));
+export const getArticle = async (req, res) => {
+  const {
+    search = "",
+    searchType = "title",
+    author = "",
+    timeRange = "",
+    orderBy = "newest", // 后端以 orderBy 接收排序参数
+    page = 1,
+    limit = 10
+  } = req.query;
+  const offset = (page - 1) * limit;
 
-}
-
+  try {
+    const articles = await getAllArticle({
+      search,
+      searchType,
+      author,
+      timeRange,
+      orderBy,
+      limit,
+      offset,
+    });
+    // 确保 articles 为数组（如果为 null，则置为 []）
+    res.json({ articles: articles || [], page, limit });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Database error" });
+  }
+};
 export const getArticleByQuery = async(req,res)=>{
     if(req.query.authorId){
         return res.json(await getArticleFromAuthorID(req.query.authorId));

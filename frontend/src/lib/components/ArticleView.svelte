@@ -1,29 +1,31 @@
 <script>
-    export let article = null;
-    $: articleId = article ? article.id : null;
-    console.log(articleId);
-    import CommentStructure from "./commentStructure.svelte";
-    let parentId = null;
-    import Likes from '$lib/components/Likes.svelte';
-  </script>
-  
-  {#if article}
-    <div class="article-view">
-      <h1>{article.article_title}</h1>
-      <p><em>{article.created_at}</em></p>
-      <p><em>{article.user_name}</em></p>
+  export let article = null;
+  $: articleId = article && article.id ? Number(article.id) : null;
+  console.log("ArticleView - Article Data:", article);
+  console.log("ArticleView - Article ID:", articleId);
+  import CommentStructure from "./commentStructure.svelte";
+  let parentId = null;
+  import Likes from '$lib/components/Likes.svelte';
+</script>
+
+{#if article}
+  <div class="article-view">
+    <h1>{article.article_title}</h1>
+    <p><em>{article.created_at}</em></p>
+    <p><em>{article.user_name}</em></p>
+    {#if article.cover_url}
       <img src={article.cover_url} alt="">
-      <div class="content">{@html article.content}</div>
-      {#if articleId}
+    {/if}
+    <div class="content">{@html article.content}</div>
+
+    {#if articleId !== null}
       <Likes type="article" objectId={articleId} />
       <CommentStructure bind:articleId={articleId} parentId={parentId}/>
-     
-      {/if}
-    </div>
-  {:else}
-    <p>Plese select an article to read.</p>
-  {/if}
-  
+    {/if}
+  </div>
+{:else}
+  <p>Please select an article to read.</p>
+{/if}
   <style>
     .article-view {
       padding: 20px;

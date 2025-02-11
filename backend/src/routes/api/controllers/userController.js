@@ -1,19 +1,77 @@
-import {getUserWithUserID,getUserWithUsername,createUser,updateUserData,deleteUserAccount} from "../../../data/users-dao.js";
+import {getUserWithUserID,getUserWithUsername,createUser,updateUserData,deleteUserAccount,getAllUsers} from "../../../data/users-dao.js";
 import {verifyPassword,hashPassword} from "../../../data/password-utils.js";
 import { createUserJWT } from "../../../data/utils/jwt-utils.js";
 
-
-
-export const checkName = async(req,res) =>{
-    const user = getUserWithUsername (req.query.username);
-
-    if(user){
-        return res.json({message: "The username is taken!"}) ;
-    }else{
-        return res.json({available: true, message: "Username is available" })
+export const adminLogin = async (req, res) => {
+  try {
+    const user = await getUserWithUsername(req.body.username);
+    if (!user) {
+      return res.status(404).json({ message: `There is no user with the name of ${req.body.username}!` });
     }
     
-}
+    // 额外检查：确保登录用户为管理员
+    if (!user.isAdmin) {
+      return res.status(403).json({ message: "Not authorized: Admin only." });
+    }
+    
+    const userId = user.id;
+    const result = await verifyPassword(user.passwordHash, req.body.password);
+
+    if (result) {
+      return res.cookie(
+        'authToken',
+        createUserJWT(userId),
+        {
+          expires: new Date(Date.now() + 24 * 60 * 60 * 1000),
+          path: "/",
+          httpOnly: true
+        }
+      ).json({ userId });
+    } else {
+      return res.status(404).json({ message: "The password is invalid!" });
+    }
+  } catch (err) {
+    console.error("Admin login errors:", err);
+    return res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+export const getAllUsersController = async (req, res) => {
+  try {
+    const users = await getAllUsers();
+    return res.json({ success: true, users });
+  } catch (error) {
+    console.error("Error retrieving all users:", error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+
+
+export const checkName = async (req, res) => {
+  try {
+      console.log("Received username check request for:", req.query.username);
+      const user = await getUserWithUsername(req.query.username);
+      console.log("Database result:", user);
+
+      let result;
+      if (user) {
+          result = { available: false, message: "The username is taken!" };
+          console.log("Username is taken.");
+      } else {
+          result = { available: true, message: "Username is available" };
+          console.log("Username is available.");
+      }
+      
+      // 设置禁止缓存，确保响应不被缓存
+      res.set('Cache-Control', 'no-store');
+      console.log("Sending response:", result);
+      return res.json(result);
+  } catch (error) {
+      console.error("Error checking username:", error);
+      return res.status(500).json({ error: "Internal Server Error" });
+  }
+};
 
 
 
@@ -134,37 +192,40 @@ export const deleteUserAccountController = async (req, res) => {
   if (!user) {
     return res.status(401).json({ message: "User not authenticated." });
   }
-  // 确保用户只能删除自己的账户
-  if (user.id !== request_id) {
+  
+  // 如果当前用户不是管理员，则确保只能删除自己的账户；
+  // 如果是管理员，则允许删除任意用户（绕过 id 检查）。
+  if (!user.isAdmin && user.id !== request_id) {
     return res.status(403).json({ message: 'Forbidden! You cannot delete another user.' });
   }
 
-  // 从请求体中获取密码
-  const { password } = req.body;
-  if (!password) {
-    return res.status(400).json({ message: "Password is required to delete the account." });
+  // 非管理员必须提供密码进行验证，管理员则绕过密码验证
+  if (!user.isAdmin) {
+    const { password } = req.body;
+    if (!password) {
+      return res.status(400).json({ message: "Password is required to delete the account." });
+    }
+
+    try {
+      // 使用 argon2 验证密码（注意：user.password 应为数据库中存储的哈希）
+      const isValid = await verifyPassword(user.password, password);
+      if (!isValid) {
+        return res.status(403).json({ message: "Password is incorrect." });
+      }
+    } catch (error) {
+      console.error("Error verifying password:", error);
+      return res.status(500).json({ message: error.message });
+    }
   }
 
   try {
-    // 使用 argon2 验证密码，注意：user.password 应该是数据库中存储的哈希密码
-    const isValid = await verifyPassword(user.passwordHash, password);
-    if (!isValid) {
-      return res.status(403).json({ message: "Password is incorrect." });
-    }
-
-    // 密码验证通过后，调用 DAO 方法删除用户记录
+    // 密码验证通过或管理员绕过验证后，调用 DAO 方法删除用户记录
     await deleteUserAccount(request_id);
-    res.clearCookie('authToken', {
-        path: '/', 
-        httpOnly: true, 
-        secure: process.env.NODE_ENV === 'production' // 如果在生产环境中使用 https，则设为 true
-      });
     return res.json({ message: "Account deleted successfully." });
   } catch (error) {
     console.error("Error deleting account:", error);
     return res.status(500).json({ message: error.message });
   }
 };
-
 
 
