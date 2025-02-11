@@ -7,7 +7,7 @@ import java.awt.*;
 public class AdminJFrame extends JFrame {
     public AdminJFrame() {
         setTitle("Admin Login");
-        setSize(800, 800);
+        setSize(350, 200);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 

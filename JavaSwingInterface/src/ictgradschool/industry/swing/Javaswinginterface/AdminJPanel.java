@@ -27,34 +27,51 @@ public class AdminJPanel extends JPanel {
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
+        Font customFont = new Font("Arial", Font.BOLD, 14);
+
 
         // Username Label
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        add(new JLabel("Username:"), gbc);
+       gbc.gridx = 0;
+       gbc.gridy = 0;
+       JLabel usernameLabel = new JLabel("Username:");
+       usernameLabel.setFont(customFont);
+       add(usernameLabel, gbc);
+  
+       gbc.gridx = 1;
+       gbc.weightx = 1.0; // 增加水平权重
+       gbc.fill = GridBagConstraints.HORIZONTAL; // 使输入框水平填充
+       usernameField = new JTextField(15);
+       add(usernameField, gbc);
 
-        gbc.gridx = 1;
-        usernameField = new JTextField(15);
-        add(usernameField, gbc);
-
+        
         // Password Label
         gbc.gridx = 0;
         gbc.gridy = 1;
-        add(new JLabel("Password:"), gbc);
+        gbc.weightx = 0; // 重置水平权重
+        gbc.fill = GridBagConstraints.NONE; // 重置填充
+        JLabel passwordLabel = new JLabel("Password:");
+        passwordLabel.setFont(customFont);
+        add(passwordLabel, gbc);
 
         gbc.gridx = 1;
+        gbc.weightx = 1.0; // 增加水平权重
+        gbc.fill = GridBagConstraints.HORIZONTAL; // 使输入框水平填充
         passwordField = new JPasswordField(15);
         add(passwordField, gbc);
 
         // Login Button
         gbc.gridx = 0;
         gbc.gridy = 2;
+        gbc.weightx = 0; // 重置水平权重
+        gbc.fill = GridBagConstraints.NONE; // 重置填充
+        gbc.anchor = GridBagConstraints.WEST; // left-align
         loginButton = new JButton("Login");
         add(loginButton, gbc);
 
         // Logout Button（在登录界面可不显示，也可以用于后续其他操作）
         gbc.gridx = 1;
         logoutButton = new JButton("Logout");
+        gbc.anchor = GridBagConstraints.EAST; // right-align
         add(logoutButton, gbc);
 
         // Message Label
