@@ -233,8 +233,9 @@
     </div>
 
   </div>
-  <button on:click={handleClearing} class="submit-button">Clear all edition</button>
   <button class="submit-button" on:click={submitNewValue}>Submit</button>
+  <button on:click={handleClearing} class="submit-button">Clear all edition</button>
+
   <br>
   {#if deletingField !== "deleting"}
   <button class="delete-button " on:click={() => startDelteing("deleting")}>Delete my account</button>
