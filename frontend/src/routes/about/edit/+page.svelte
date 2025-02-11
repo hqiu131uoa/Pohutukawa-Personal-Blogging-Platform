@@ -18,7 +18,6 @@
 
   let newValues = {};
   let deleteObject = {
-    user : $current_user,
     password : ""
   }
 
@@ -30,7 +29,6 @@
     deletingField = field;
     if(field === "void"){
       deleteObject = {
-    user : $current_user,
     password : ""
   }
   passwordV = "";
@@ -76,9 +74,9 @@
     const response = await fetch(`${USER_URL}/${user.id}`, {
       method: "PATCH",
       credentials: "include",
-      // headers: {
-      //   "Content-Type": "application/json"
-      // },
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify(newValues)
     });
     console.log(`${USER_URL}/${user.id}`);
@@ -106,11 +104,14 @@
     const response = await fetch(`${USER_URL}/${user.id}`, {
       method: "DELETE",
       credentials: "include",
-      body: deleteObject
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(deleteObject)
     });
     if (response.ok) {
         successMessage="Your account has been deleted successfully.";
-        setTimeout(goto("/login" ,{ replaceState: true }), 2000); 
+        setTimeout(goto("/" ,{ replaceState: true }), 2000); 
         return;
       } else {
         const errorData = await response.json();
