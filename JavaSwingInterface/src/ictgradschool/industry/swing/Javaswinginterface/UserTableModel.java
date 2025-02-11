@@ -6,7 +6,8 @@ import org.json.JSONObject;
 
 public class UserTableModel extends AbstractTableModel {
     private JSONArray data = new JSONArray();
-    private String[] columnNames = {"UserID", "Username", "First Name", "Last Name", "Description"};
+    private String[] columnNames = {"UserID", "Username", "First Name", "Last Name", "Description"," Authored Articles"};
+    
 
     public void setData(JSONArray data) {
         this.data = data;

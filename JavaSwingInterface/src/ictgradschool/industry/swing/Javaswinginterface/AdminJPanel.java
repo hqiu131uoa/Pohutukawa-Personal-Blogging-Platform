@@ -68,9 +68,9 @@ public class AdminJPanel extends JPanel {
         loginButton = new JButton("Login");
         add(loginButton, gbc);
 
-        // Logout Button（在登录界面可不显示，也可以用于后续其他操作）
+        // quit Button
         gbc.gridx = 1;
-        logoutButton = new JButton("Logout");
+        logoutButton = new JButton("Quit");
         gbc.anchor = GridBagConstraints.EAST; // right-align
         add(logoutButton, gbc);
 
@@ -81,9 +81,9 @@ public class AdminJPanel extends JPanel {
         messageLabel.setForeground(Color.RED);
         add(messageLabel, gbc);
 
-        // 绑定按钮事件
+        // actionlistener
         loginButton.addActionListener(e -> handleLogin());
-        logoutButton.addActionListener(e -> handleLogout());
+        logoutButton.addActionListener(e -> handleQuit());
     }
 
     private void handleLogin() {
@@ -211,16 +211,21 @@ public class AdminJPanel extends JPanel {
         JFrame topFrame = (JFrame) SwingUtilities.getWindowAncestor(this);
         UserDashboardPanel dashboard = new UserDashboardPanel(userJson);
         topFrame.setContentPane(dashboard);
+        topFrame.setSize(1000, 800); // 设置窗口大小
         topFrame.revalidate();
         topFrame.repaint();
     }
 
-    private void handleLogout() {
-        usernameField.setText("");
-        passwordField.setText("");
-        // 这里也可以清除 authCookie
-        authCookie = "";
-        JOptionPane.showMessageDialog(this, "Logged out successfully.", "Logout", JOptionPane.INFORMATION_MESSAGE);
+    // private void handleLogout() {
+    //     usernameField.setText("");
+    //     passwordField.setText("");
+    //     // 这里也可以清除 authCookie
+    //     authCookie = "";
+    //     JOptionPane.showMessageDialog(this, "Logged out successfully.", "Logout", JOptionPane.INFORMATION_MESSAGE);
+    // }
+
+    private void handleQuit() {
+        System.exit(0); // 退出程序
     }
     
     // 提供一个静态方法供外部清除 Cookie（例如登出时调用）
