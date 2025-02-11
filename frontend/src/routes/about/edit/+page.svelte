@@ -4,28 +4,46 @@
   import { USER_URL } from "$lib/js/api-urls.js";
   import AvatarSelector from "../../../lib/components/AvatarSelector.svelte";
   import { current_user,isLogged } from "$lib/js/stores.js";
-  // export let data;
-  // $: user = data.user;
-  // $: isLoggedIn = data.isLoggedIn;
+
   console.log(user);
   $: user = $current_user;
   $: isLoggedIn = $isLogged;
 
   let editingField = null;
+  let deletingField = null;
 
   let newValues = {};
+  let deleteObject = {
+    user : $current_user,
+    password : ""
+  }
 
   function startEditing(field) {
     editingField = field;
   }
 
+  function startDelteing(field){
+    deletingField = field;
+    if(field === "void"){
+      deleteObject = {
+    user : $current_user,
+    password : ""
+  }
+  passwordV = "";
+    }
+  }
+
   // enter edition mode
   function saveChanges(field) {
-    if (field === "firstName") newValues.firstName = firstNameV;
-    if (field === "lastName") newValues.lastName = lastNameV;
-    if (field === "dob") newValues.dob = dobV;
-    if (field === "description") newValues.description = descriptionV;
-    if (field === "userName") newValues.username = userNameV;
+    if (field === "firstName" && firstNameV && firstNameV !== user.firstName) newValues.firstName = firstNameV;
+    if (field === "lastName" && lastNameV && lastNameV !== user.lastName) newValues.lastName = lastNameV;
+    if (field === "dob" && dobV && dobV !== user.dob) newValues.dob = dobV;
+    if (field === "description" && descriptionV && descriptionV !== user.description) {
+      newValues.description = descriptionV;
+    }
+    if (field === "userName" && userNameV && userNameV !== user.username) newValues.username = userNameV;
+    if (field === "avatar" && avatarV && avatarV !== user.avatar) newValues.avatar = avatarV;
+
 
     console.log("Saving changes:", newValues);
     editingField = user.avatarUrl || null; 
@@ -40,10 +58,13 @@
   let errorMessage = "";
   let successMessage = "";
   $: avatar = user.avatarUrl || null;
+  let avatarV = "";
+  let passwordV = "";
+
 
   async function submitNewValue() {
     console.log(newValues);
-    
+    // debug here
     if (Object.keys(newValues).length === 0) {
       errorMessage = "No changes made.";
       return;
@@ -51,14 +72,14 @@
     const response = await fetch(`${USER_URL}/${user.id}`, {
       method: "PATCH",
       credentials: "include",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      // headers: {
+      //   "Content-Type": "application/json"
+      // },
       body: JSON.stringify(newValues)
     });
     console.log(`${USER_URL}/${user.id}`);
     console.log(`${$current_user.id}`);
-
+// debug up there
     if (!response.ok) {
       errorMessage = "Submit failed. Please try again.";
       return;
@@ -68,23 +89,37 @@
     setTimeout(() => goto("/about", { replaceState: true }), 2000);
   }
 
+  // handle the final deletion application
   async function handleDelete() {
-    const response = await fetch(`${USER_URL}${user.id}`, {
+    deleteObject.password = passwordV;
+    console.log(deleteObject);
+    // debug
+    if (!passwordV){
+      errorMessage = "Error:empty password!"
+      return;
+    }
+    const response = await fetch(`${USER_URL}/${user.id}`, {
       method: "DELETE",
       credentials: "include",
+      body: deleteObject
     });
-    if (res.ok) {
+    if (response.ok) {
         successMessage="Your account has been deleted successfully.";
         setTimeout(goto("/login" ,{ replaceState: true }), 2000); 
+        return;
       } else {
-        const errorData = await res.json();
-        errorMessage = "Failed to delete account: " + errorData.message;
+        const errorData = await response.json();
+        errorMessage = "Failed to delete account"+errorData;
       }
   }
 
   function handleAvatarSelected(event) {
-    avatar = event.detail.avatar; 
-    console.log('Selected Avatar:', avatar);
+    avatarV = event.detail.avatar; 
+    console.log('Selected Avatar:', avatarV);
+  }
+
+  function handleClearing(){
+    newValues = {};
   }
 </script>
 
@@ -192,12 +227,28 @@
     </div>
 
   </div>
-
-  <button class="submit-button" on:click={submitNewValue}>submit</button>
-  <span class="errorMessage">{errorMessage}</span>
-  <button class="delete-button" on:click={handleDelete}>Delete my account</button>
+  <button on:click={handleClearing} class="submit-button">Clear all edition</button>
+  <button class="submit-button" on:click={submitNewValue}>Submit</button>
+  <br>
+  {#if deletingField !== "deleting"}
+  <button class="delete-button " on:click={() => startDelteing("deleting")}>Delete my account</button>
+  {/if}
+  {#if deletingField === "deleting"}
+  <button class="delete-button " on:click={() => startDelteing("void")}>Back</button>
+  <p>Please type in your password to confirm the deletion:</p>
+  <label for="input-password">Password:</label>
+  <input
+  id="input-password"
+  type="password"
+  name="password"
+  required
+  bind:value={passwordV}
+/>
+<button on:click={handleDelete} class="delete-button">Confirm Account Deletion</button>
+  {/if}
   <p class="successMessage">{successMessage}</p>
 {/if}
+<span class="errorMessage">{errorMessage}</span>
 
 <style>
   .container {
@@ -250,4 +301,43 @@
     width: 40px;
     margin-left: 10px;
   }
+  .delete-button {
+  background: #dc3545;  
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  cursor: pointer;
+  border-radius: 5px;
+  margin-left: 20px;
+  margin-right: 20px;
+  margin-top: 20px;
+}
+
+.delete-button:hover {
+  background: #bd2130;  
+}
+
+.submit-button {
+  background: #28a745;  
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  cursor: pointer;
+  border-radius: 5px;
+  margin-left: 20px;
+  margin-right: 20px;
+  margin-top: 20px;
+}
+
+.submit-button:hover {
+  background: #218838; 
+}
+
+.errorMessage {
+  color: red;
+}
+
+.successMessage {
+  color: green;
+}
 </style>

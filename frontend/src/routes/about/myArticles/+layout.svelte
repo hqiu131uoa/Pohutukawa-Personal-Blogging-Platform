@@ -4,23 +4,26 @@
   import SearchAndSort from "$lib/components/SearchAndSort.svelte";
   import { onMount } from "svelte";
   import { ARTICLE_URL } from "$lib/js/api-urls.js";
-  import { current_user } from '$lib/js/stores.js';
+  import { current_user } from "$lib/js/stores.js";
 
   let searchQuery = "";
   let sortOption = "newest";
   let articles = [];
- 
+  let isLoading = true;
 
   async function fetchArticles() {
     // const response = await fetch(`${ARTICLE_URL}/articles?search=${searchQuery}&sort=${sortOption}`);
-    const response = await fetch(`${ARTICLE_URL}/query?authorId=${$current_user.id}`);
-    
+    try {
+      const response = await fetch(`${ARTICLE_URL}/query?authorId=${$current_user.id}`);
 
-    if (!response.ok) {
-      console.error("Failed to fetch articles:", data.message);
-      articles = [];
-    } else {
-      articles = await response.json();
+      if (!response.ok) {
+        console.error("Failed to fetch articles:", data.message);
+        articles = [];
+      } else {
+        articles = await response.json();
+      }
+    } finally {
+      isLoading = false;
     }
   }
 
@@ -40,9 +43,9 @@
   //   fetchArticles();
   // };
 
-  function handleSelectArticle(article) {
-    $selectedArticle = article;
-  }
+  // function handleSelectArticle(article) {
+  //   $selectedArticle = article;
+  // }
 
   onMount(() => {
     fetchArticles();
@@ -57,10 +60,38 @@
       onSearch={handleSearch}
       onSortChange={handleSortChange}
     /> -->
-    <ArticleNavbar {articles} on:ArticleSelected={(e) => handleSelectArticle(e.detail)} />
-  </div>
+    <!-- <ArticleNavbar {articles} on:ArticleSelected={(e) => handleSelectArticle(e.detail)} /> -->
+    <!-- <nav>
+      <header>My Articles:</header>
+      <ul>
+        {#each articles as article}
+        <li>
+          <a href = {`/about/myArticles/${article.id}`}>${article.title}</a>
+        </li>
+      {/each}
+      </ul>
+     </nav> -->
 
-  <slot class="content" />
+    {#if isLoading}
+      <p>Loading...</p>
+    {:else if articles != undefined && articles.length > 0}
+      <ul>
+        {#each articles as article}
+          <li>
+            <a href={`/about/myArticles/${article.id}`}>
+              <!-- ${article.title} -->
+              ${article}
+            </a>
+          </li>
+        {/each}
+      </ul>
+    {:else}
+      <p>No articles currently.</p>
+    {/if}
+  </div>
+  <div>
+    <slot class="content" />
+  </div>
 </div>
 
 <style>
