@@ -88,33 +88,41 @@
       <button on:click={nextPage}>Next</button>
     </div>
   </div>
-  
-  <div class="content">
-    <slot />
-  </div>
+
+    <div class="content">
+      <slot />
+    </div>
 </div>
 
 <style>
   .container {
-    
     display: flex;
-    justify-content: flex-start;
-    align-self: start;
-  }
+    justify-content: space-between;  /* ✅ 让 sidebar 和 content 有间距 */
+    align-items: flex-start;
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    gap: 30px;  /* ✅ 增加 sidebar 和 content 之间的间距 */
+}
   .sidebar {
-    width: 20%;
+    width: 25%; /* ✅ 增加 sidebar 宽度 */
+    max-width: 300px; /* ✅ 避免 sidebar 过小 */
     padding: 1rem;
   }
+
   .content {
-    margin: auto;
+    flex-grow: 1; /* ✅ 让内容区域填满剩余空间 */
+    max-width: 75%; /* ✅ 限制内容区域大小 */
     padding: 1rem;
   }
+
   .pagination {
     margin-top: 1rem;
     display: flex;
     gap: 10px;
     align-items: center;
   }
+
   .pagination button {
     padding: 6px 12px;
     font-size: 14px;
@@ -124,6 +132,7 @@
     color: white;
     cursor: pointer;
   }
+
   .pagination button:disabled {
     background-color: #ccc;
     cursor: not-allowed;

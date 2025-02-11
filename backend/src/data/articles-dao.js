@@ -3,12 +3,14 @@ import { getDatabase} from "./database.js";
 export async function getAllArticle({ search, searchType, author, timeRange, orderBy, limit, offset }) {
   const db = await getDatabase();
   
-  // **使用 LEFT JOIN 计算每篇文章的点赞数**
+  // **使用 LEFT JOIN 计算每篇文章的点赞数，并获取用户头像**
   let query = `
     SELECT articles.*, 
+           users.avatarUrl,
            COUNT(likes.id) AS like_count
     FROM articles
     LEFT JOIN likes ON articles.id = likes.article_id
+    LEFT JOIN users ON articles.user_id = users.id
     WHERE 1=1
   `;
   let params = [];

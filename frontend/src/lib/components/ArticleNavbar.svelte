@@ -43,29 +43,33 @@
   {#if isLoading}
     <p>Loading...</p>
   {:else if articles && articles.length > 0}
-    <ul>
+    <div class="article-list">
       {#each articles as article (article.id)}
         {#if article}
-          <li class="article-item" on:click={() => onArticleSelected(article)}>
+          <button class="article-item" on:click={() => onArticleSelected(article)}>
+            
+            <!-- 标题：占据整行 -->
+            <h3 class="article-title">{article.article_title}</h3>
+            
             <!-- 左侧：文章信息 -->
             <div class="article-content">
-              <h3 class="article-title">{article.article_title}</h3>
               <p class="article-meta">
-                <img class="author-avatar" src={article.author_avatar || "/default-avatar.png"} alt="Avatar" />
+                <img class="author-avatar" src={article.avatarUrl || "/default-avatar.png"} alt="Avatar" />
                 <span class="author-name">{article.user_name}</span> · 
                 <span class="article-date">{article.created_at}</span>
               </p>
-              <p class="article-snippet">{article.content.slice(0, 80)}...</p>
+              <p class="article-snippet">{article.content.replace(/<[^>]*>/g, "").slice(0, 80)}...</p>
             </div>
 
             <!-- 右侧：文章封面 -->
             {#if article.cover_url}
               <img class="article-cover" src={article.cover_url} alt="Cover" />
             {/if}
-          </li>
+
+          </button>
         {/if}
       {/each}
-    </ul>
+    </div>
   {:else}
     <p>No article matches.</p>
   {/if}
@@ -73,77 +77,73 @@
 
 <!-- 🔥 样式优化 -->
 <style>
-  /* 容器样式 */
-  .article-navbar {
-    width: 100%;
-    max-width: 400px;
-    background: #fff;
-    border-radius: 10px;
-    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
-    padding: 20px;
-  }
-
-  h2 {
-    font-size: 20px;
-    font-weight: bold;
-    margin-bottom: 15px;
-  }
-
-  ul {
-    padding-left: 0;
-    list-style: none;
-  }
-
-  /* 文章列表项 */
-  .article-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 15px;
-    padding: 15px 0;
-    border-bottom: 1px solid #e5e5e5;
+  /* 文章列表项 - 使用 Grid */
+.article-item {
+    display: grid;
+    grid-template-columns: 1fr auto; /* 左侧内容占满，右侧图片大小自适应 */
+    grid-template-rows: auto auto; /* 第一行是标题，第二行是内容 */
+    gap: 10px; /* 控制间距 */
+    padding: 15px;
+    border: none;
+    background: none;
+    text-align: left;
     cursor: pointer;
+    width: 100%;
     transition: background 0.2s ease-in-out;
-  }
+}
 
-  .article-item:hover {
+.article-item:hover {
     background: #f9f9f9;
-  }
+}
 
-  /* 文章标题 */
-  .article-title {
+.article-item:focus {
+    outline: 2px solid #007bff;
+}
+
+/* ✅ 让标题占据整行 */
+.article-title {
+    grid-column: span 2; /* ✅ 让标题扩展两列 */
     font-size: 18px;
     font-weight: bold;
     color: black;
-    margin: 0 0 5px 0;
-  }
+    margin-bottom: 5px;
+}
 
-  /* 文章元信息（作者、日期） */
-  .article-meta {
+/* ✅ 文章信息区域 */
+.article-content {
     display: flex;
-    align-items: center;
-    font-size: 14px;
-    color: #666;
-  }
+    flex-direction: column;
+    justify-content: space-between;
+}
 
-  .author-avatar {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    margin-right: 8px;
-  }
-
-  .article-snippet {
-    font-size: 14px;
-    color: #777;
-    margin-top: 5px;
-  }
-
-  /* 文章封面图片 */
-  .article-cover {
+/* ✅ 文章封面，右对齐 */
+.article-cover {
     width: 80px;
     height: 60px;
     object-fit: cover;
     border-radius: 8px;
-  }
+    justify-self: end; /* ✅ 让封面图靠右 */
+}
+
+/* ✅ 文章作者、日期 */
+.article-meta {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    color: #666;
+}
+
+.author-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    margin-right: 8px;
+}
+
+.article-snippet {
+    font-size: 14px;
+    color: #777;
+    margin-top: 5px;
+}
+
 </style>
