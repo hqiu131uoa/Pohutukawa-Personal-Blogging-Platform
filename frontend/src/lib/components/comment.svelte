@@ -4,10 +4,11 @@
     import { COMMENT_URL } from "$lib/js/api-urls.js";
     import { tick } from "svelte";
     import { createEventDispatcher} from "svelte";
+    import Likes from '$lib/components/Likes.svelte';
+    
 
 
 
-    import { likeComment, unlikeComment, fetchLikes } from "$lib/js/commentsStore.js";
     
  
 
@@ -20,9 +21,9 @@
     export let articleId;
 
     export let level = 0;  
-    export let userId;  // making an assumption that this is what i pass down
+    // export let userId;  // making an assumption that this is what i pass down
 
-    let likes = 0;
+    // let likes = 0;
 
 
 
@@ -102,19 +103,19 @@
         }
     }
 
-    onMount(async () => {
-        likes = await fetchLikes(comment.id);
-    });
+    // onMount(async () => {
+    //     likes = await fetchLikes(comment.id);
+    // });
 
-    function handleLike() {
-        likeComment(comment.id, userId);
-        likes += 1;
-    }
+    // function handleLike() {
+    //     likeComment(comment.id, userId);
+    //     likes += 1;
+    // }
 
-    function handleUnlike() {
-        unlikeComment(comment.id, userId);
-        likes = Math.max(0, likes - 1);
-    }
+    // function handleUnlike() {
+    //     unlikeComment(comment.id, userId);
+    //     likes = Math.max(0, likes - 1);
+    // }
 
 </script>
 
@@ -131,10 +132,13 @@
         {showReplies ? "Hide Replies" : "Show Replies"}
     </button>
 
-    <div class="likes">
+    <Likes type="comment" objectId={comment.id} />
+
+
+    <!-- <div class="likes">
         <button on:click={handleLike}> Like ({likes})</button>
         <button on:click={handleUnlike}> Unlike</button>
-    </div>
+    </div> -->
 
     {#if isReplying}
         <textarea bind:value={replyContent} placeholder="Write a reply..."></textarea>
@@ -163,13 +167,13 @@
     .time {
         font-style: italic;
     }
-    .likes {
+    /* .likes {
         margin-top: 5px;
     }
     .likes button {
         margin-right: 5px;
         cursor: pointer;
-    }
+    } */
     
 </style>
 

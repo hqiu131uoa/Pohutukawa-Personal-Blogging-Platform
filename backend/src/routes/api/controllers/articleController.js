@@ -66,12 +66,66 @@ export const createNewArticle = async(req,res)=>{
 }}
 
 
-export const updateArticle = async(req,res)=>{
-    
-}
+export const updateArticle = async (req, res) => {
+    const user = req.user;
+    const articleId = parseInt(req.params.id);
+  
+    if (!user) {
+      return res.status(401).json({ message: "User not authenticated." });
+    }
+  
+    // 查询文章详情，确保文章存在且归属正确
+    const article = await getArticleWithArticleID(articleId);
+    if (!article) {
+      return res.status(404).json({ message: "Article not found." });
+    }
+    if (article.user_id !== user.id) {
+      return res.status(403).json({ message: "Forbidden! You can only update your own articles." });
+    }
+  
+    // 检查必要字段
+    if (!req.body.article_title || !req.body.content) {
+      return res.status(400).json({ message: "Missing required fields: article_title and content." });
+    }
+  
+    // 组装更新数据（可根据需要增加其它字段）
+    const updatedData = {
+      id: articleId,
+      article_title: req.body.article_title,
+      content: req.body.content
+    };
+  
+    try {
+      const updateResult = await updateArticleWithNewData(updatedData);
+      return res.json(updateResult);
+    } catch (error) {
+      console.error("Error updating article:", error);
+      return res.status(500).json({ message: error.message });
+    }
+  };
+  
 
-
-export const deleteArticle = async(req,res)=>{
-    
-}
-
+  export const deleteArticle = async (req, res) => {
+    const user = req.user;
+    const articleId = parseInt(req.params.id);
+  
+    if (!user) {
+      return res.status(401).json({ message: "User not authenticated." });
+    }
+  
+    const article = await getArticleWithArticleID(articleId);
+    if (!article) {
+      return res.status(404).json({ message: "Article not found." });
+    }
+    if (article.user_id !== user.id) {
+      return res.status(403).json({ message: "Forbidden! You can only delete your own articles." });
+    }
+  
+    try {
+      const deleteResult = await deleteArticleByArticleId(articleId);
+      return res.json(deleteResult);
+    } catch (error) {
+      console.error("Error deleting article:", error);
+      return res.status(500).json({ message: error.message });
+    }
+  };

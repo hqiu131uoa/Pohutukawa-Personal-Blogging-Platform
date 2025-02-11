@@ -118,9 +118,13 @@ export async function updateUserData(updatedUserData){
 
 }
 
-export async function deleteUserAccount(id){
-    const db = await getDatabase();
-    
+export async function deleteUserAccount(id) {
+  const db = await getDatabase();
+  const query = `DELETE FROM users WHERE id = ?`;
+  try {
+    const result = await db.run(query, [id]);
+    return result; 
+  } catch (error) {
+    throw error;
+  }
 }
-
-

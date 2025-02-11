@@ -4,6 +4,7 @@
     console.log(articleId);
     import CommentStructure from "./commentStructure.svelte";
     let parentId = null;
+    import Likes from '$lib/components/Likes.svelte';
   </script>
   
   {#if article}
@@ -14,7 +15,9 @@
       <img src={article.cover_url} alt="">
       <div class="content">{@html article.content}</div>
       {#if articleId}
+      <Likes type="article" objectId={articleId} />
       <CommentStructure bind:articleId={articleId} parentId={parentId}/>
+     
       {/if}
     </div>
   {:else}
