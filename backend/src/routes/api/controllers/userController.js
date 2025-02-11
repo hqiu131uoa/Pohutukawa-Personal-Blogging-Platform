@@ -147,13 +147,18 @@ export const deleteUserAccountController = async (req, res) => {
 
   try {
     // 使用 argon2 验证密码，注意：user.password 应该是数据库中存储的哈希密码
-    const isValid = await verifyPassword(user.password, password);
+    const isValid = await verifyPassword(user.passwordHash, password);
     if (!isValid) {
       return res.status(403).json({ message: "Password is incorrect." });
     }
 
     // 密码验证通过后，调用 DAO 方法删除用户记录
     await deleteUserAccount(request_id);
+    res.clearCookie('authToken', {
+        path: '/', 
+        httpOnly: true, 
+        secure: process.env.NODE_ENV === 'production' // 如果在生产环境中使用 https，则设为 true
+      });
     return res.json({ message: "Account deleted successfully." });
   } catch (error) {
     console.error("Error deleting account:", error);
