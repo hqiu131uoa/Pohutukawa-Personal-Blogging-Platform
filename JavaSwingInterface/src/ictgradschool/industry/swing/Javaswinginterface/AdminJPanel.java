@@ -157,10 +157,10 @@ public class AdminJPanel extends JPanel {
             protected void done() {
                 try {
                     JSONObject userJson = get();  // 获取 doInBackground 的返回值
-                    JOptionPane.showMessageDialog(AdminJPanel.this, "登录成功！", "成功", JOptionPane.INFORMATION_MESSAGE);
+                    JOptionPane.showMessageDialog(AdminJPanel.this, "Login successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
                     switchToUserDashboard(userJson);
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(AdminJPanel.this, "登录失败：" + e.getMessage(), "错误", JOptionPane.ERROR_MESSAGE);
+                    JOptionPane.showMessageDialog(AdminJPanel.this, "Login failure：" + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
                     messageLabel.setText("Login failed");
                 } finally {
                     loginButton.setEnabled(true);
