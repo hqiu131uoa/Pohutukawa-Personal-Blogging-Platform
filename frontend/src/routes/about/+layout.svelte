@@ -27,24 +27,39 @@
 </div>
 
 <style>
+  nav {
+    width: 100%;
+  }
+  
   .navbar {
-    background-color:#F0F0F0;
+    background-color: #fff;         
+    color: #000;                    
     padding-left: 20px;
     padding-right: 20px;
-    box-shadow: 0 5px 3px lightgray;
+    border-bottom: 1px solid #ccc;     
     display: flex;
     list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
+    margin: 0;                  
+    padding: 0;                      
     gap: 10px;
-
-    & li {
-      padding: 10px;
-
-      &:hover {
-        background-color: rgba(255, 255, 255, 0.2);
-      }
-    }
+  }
+  
+  .navbar li {
+    padding: 10px;
+  }
+  
+  .navbar li:hover {
+    background-color: rgba(0, 0, 0, 0.05);  /* 轻微悬停效果 */
+  }
+  
+  .navbar a {
+    text-decoration: none;
+    color: inherit;   /* 继承父元素颜色 */
+  }
+  
+  /* 当前激活的链接，可加粗并在下方显示一条黑色细线 */
+  .navbar a.active {
+    font-weight: bold;
+    border-bottom: 2px solid #000;
   }
 </style>

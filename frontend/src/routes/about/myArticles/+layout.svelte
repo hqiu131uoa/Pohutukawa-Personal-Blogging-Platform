@@ -1,54 +1,30 @@
 <script>
-  import { selectedArticle } from "$lib/js/stores.js";
-  import ArticleNavbar from "$lib/components/ArticleNavbar.svelte";
-  import SearchAndSort from "$lib/components/SearchAndSort.svelte";
   import { onMount } from "svelte";
   import { ARTICLE_URL } from "$lib/js/api-urls.js";
   import { current_user } from "$lib/js/stores.js";
 
-  let searchQuery = "";
-  let sortOption = "newest";
   let articles = [];
   let isLoading = true;
   let errorMessage = "";
+
   async function fetchArticles() {
-    // const response = await fetch(`${ARTICLE_URL}/articles?search=${searchQuery}&sort=${sortOption}`);
     try {
       const response = await fetch(`${ARTICLE_URL}/query?authorId=${$current_user.id}`);
-      // const response = await fetch(`${ARTICLE_URL}`);
-
       if (!response.ok) {
-        console.error("Failed to fetch articles:", data.message);
+        console.error("Failed to fetch articles");
         articles = [];
       } else {
         const data = await response.json();
-      articles = Array.isArray(data) ? data.filter(article => article !== null) : [];
-      console.log(articles);
+        articles = Array.isArray(data) ? data.filter(article => article !== null) : [];
+        console.log(articles);
       }
+    } catch (err) {
+      console.error("Error fetching articles:", err);
+      errorMessage = "Error loading articles.";
     } finally {
       isLoading = false;
     }
   }
-
-  // const handleSearch = (query) => {
-  //   searchQuery = query;
-  //   fetchArticles();
-  // };
-
-  // const handleSortChange = (option) => {
-  //   sortOption = option;
-  //   fetchArticles();
-  // };
-
-  // const handleConfirm = () => {
-  //   console.log("Search query:", searchQuery);
-  //   console.log("Sort option:", sortOption);
-  //   fetchArticles();
-  // };
-
-  // function handleSelectArticle(article) {
-  //   $selectedArticle = article;
-  // }
 
   onMount(() => {
     fetchArticles();
@@ -65,7 +41,10 @@
         {#each articles as article}
           <li>
             <a href={`/about/myArticles/${article.id}`} class="link-button">
-              {article.article_title}
+              {#if article.cover_url}
+                <img src={article.cover_url} alt="Cover" class="cover-image" />
+              {/if}
+              <span class="article-title">{article.article_title}</span>
             </a>
           </li>
         {/each}
@@ -79,86 +58,76 @@
   </div>
 </div>
 
-<!-- <style>
-   .container {
-    display: flex;
-    justify-content: flex-start;
-    align-self: start;
-  }
+<style>
+  /* 外层容器 */
+  .container {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+  /* 修改后的导航栏样式 */
   .article-navbar {
-    width: 250px;
-    padding: 1px;
-    background: #f8f9fa;
-    border-radius: 8px;
-    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+    width: 375px; /* 1.5倍宽度 */
+    padding: 1rem;
+    background: black;
+    color: white;
+    margin-top: 0; /* 顶部无间距 */
+    border: none;  /* 无圆角 */
+    margin-left: 0; 
+    /* 去除阴影 */
   }
 
-  h2 {
-    font-size: 18px;
-    margin-bottom: 1px;
+  .article-navbar h2 {
+    margin: 0;
+    padding-bottom: 0.5rem;
+    font-size: 1.5rem;
+    text-align: left;
+    /* 底部白色细线分隔 */
+    border-bottom: 1px solid white;
   }
 
-  ul {
-    padding-left: 0;
+  .article-navbar ul {
     list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
   }
 
-  li {
-    margin-bottom: 1px;
+  .article-navbar li {
+    padding: 10px 0;
+    border-bottom: 1px solid white;
+    display: flex;
+    align-items: center;
   }
 
-  p {
-    color: gray;
+  /* 最后一个列表项不显示底部分割线 */
+  .article-navbar li:last-child {
+    border-bottom: none;
   }
 
   .link-button {
-    background: none;
-    border: none;
-    padding: 0;
-    font: inherit;
-    color: #007bff;
-    cursor: pointer;
-    text-decoration: underline;
-  }
-
-  .link-button:hover {
-    color: #0056b3;
-  }
-  .content {
-    margin: auto;
-    padding: 1rem;
-  } 
-</style> -->
-
-<!-- <SearchAndSort
-      {searchQuery}
-      {sortOption}
-      onSearch={handleSearch}
-      onSortChange={handleSortChange}
-    /> -->
-<!-- <ArticleNavbar {articles} on:ArticleSelected={(e) => handleSelectArticle(e.detail)} /> -->
-<!-- <nav>
-      <header>My Articles:</header>
-      <ul>
-        {#each articles as article}
-        <li>
-          <a href = {`/about/myArticles/${article.id}`}>${article.title}</a>
-        </li>
-      {/each}
-      </ul>
-     </nav> -->
-<style>
-  .container {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
+    text-decoration: none;
+    color: white;
+    width: 100%;
   }
 
-  .article-navbar {
-    width: 250px;
-    padding: 1px;
-    background: #f8f9fa;
-    border-radius: 8px;
-    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+  .cover-image {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+    margin-right: 10px;
+  }
+
+  .article-title {
+    font-size: 1rem;
+    flex: 1;
+    text-align: left;
   }
 
   .content {

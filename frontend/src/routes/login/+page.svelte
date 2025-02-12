@@ -34,7 +34,7 @@
 </svelte:head>
 <h1>Login Page</h1>
 
-<!-- <form on:submit|preventDefault={handleSubmit}>
+<form on:submit|preventDefault={handleSubmit}>
     <label for="username">Username:</label>
     <input type="text" name="username" bind:value={username} required />
     <label for="password">Password:</label>
@@ -43,13 +43,13 @@
     {#if error}
       <span class="error">Could not log in with those credentials, please try again.</span>
     {/if}
-  </form> -->
+  </form>
   
-  <!-- <style>
+  <style>
     form {
       margin: auto;
       max-width: 500px;
-      border: 1px dashed green;
+      /* border: 1px solid black; */
       padding: 10px;
       display: grid;
       grid-template-columns: auto 1fr;
@@ -68,13 +68,13 @@
       padding: 5px;
       text-align: center;
     }
-  </style> -->
+  </style>
 
 
   
   
 
-  <form on:submit|preventDefault={handleSubmit}>
+  <!-- <form on:submit|preventDefault={handleSubmit}>
     <label for="username">Username:</label>
     <input type="text" name="username" bind:value={username} required />
     <label for="password">Password:</label>
@@ -86,9 +86,9 @@
     {#if error}
       <span class="error">Could not log in with those credentials, please try again.</span>
     {/if}
-  </form>
+  </form> -->
 
-  <style>
+  <!-- <style>
     form {
       margin: auto;
       max-width: 300px;
@@ -118,4 +118,4 @@
       text-align: center;
     }
   </style>
-  
+   -->

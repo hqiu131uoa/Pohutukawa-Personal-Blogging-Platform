@@ -1,350 +1,329 @@
 <script>
-  import { onMount } from "svelte";
-  import { goto } from "$app/navigation";
+  import AvatarSelector from "$lib/components/AvatarSelector.svelte";
+  import { current_user, isLogged } from "$lib/js/stores.js";
   import { USER_URL } from "$lib/js/api-urls.js";
-  import AvatarSelector from "../../../lib/components/AvatarSelector.svelte";
-  import { current_user,isLogged } from "$lib/js/stores.js";
-  import { invalidateAll } from "$app/navigation";
+  import { goto } from "$app/navigation";
 
-  // export let data;
-  // $: user = data.user;
-  // $: isLoggedIn = data.isLoggedIn;
-  console.log(user);
-  $: user = $current_user;
-  $: isLoggedIn = $isLogged;
-
+  // 当前正在编辑的字段（例如 "firstName"、"avatar" 等）
   let editingField = null;
-  let deletingField = null;
-
+  // 用来临时保存修改后的数据（以普通对象存放，后面会转换成 FormData）
   let newValues = {};
-  let deleteObject = {
-    password : ""
-  }
-
-  function startEditing(field) {
-    editingField = field;
-  }
-
-  function startDelteing(field){
-    deletingField = field;
-    if(field === "void"){
-      deleteObject = {
-    password : ""
-  }
-  passwordV = "";
-    }
-  }
-
-  // enter edition mode
-  function saveChanges(field) {
-    if (field === "firstName" && firstNameV && firstNameV !== user.firstName) newValues.firstName = firstNameV;
-    if (field === "lastName" && lastNameV && lastNameV !== user.lastName) newValues.lastName = lastNameV;
-    if (field === "dob" && dobV && dobV !== user.dob) newValues.dob = dobV;
-    if (field === "description" && descriptionV && descriptionV !== user.description) {
-      newValues.description = descriptionV;
-    }
-    if (field === "userName" && userNameV && userNameV !== user.username) newValues.username = userNameV;
-    if (field === "avatar" && avatarV && avatarV !== user.avatar) newValues.avatar = avatarV;
-
-
-    console.log("Saving changes:", newValues);
-    editingField = user.avatarUrl || null; 
-  }
-
-
   let firstNameV = "";
   let lastNameV = "";
   let dobV = "";
   let descriptionV = "";
   let userNameV = "";
+  let avatarV = "";
   let errorMessage = "";
   let successMessage = "";
-  $: avatar = user.avatarUrl || null;
-  let avatarV = "";
-  let passwordV = "";
 
+  // 通过 $ 语法自动订阅 store 的值
+  $: user = $current_user;
+  $: isLoggedIn = $isLogged;
+  // 若用户没有头像，则使用默认头像（展示用）
+  $: currentAvatar = user.avatarUrl || "/default-avatar.png";
 
-  async function submitNewValue() {
-    console.log(newValues);
-    // debug here
-    if (Object.keys(newValues).length === 0) {
-      errorMessage = "No changes made.";
-      return;
+  // 进入编辑状态时，将当前字段的值复制到对应局部变量中
+  function startEditing(field) {
+    editingField = field;
+    if (field === "firstName") {
+      firstNameV = user.firstName;
+    } else if (field === "lastName") {
+      lastNameV = user.lastName;
+    } else if (field === "dob") {
+      dobV = user.dob;
+    } else if (field === "description") {
+      descriptionV = user.description;
+    } else if (field === "userName") {
+      userNameV = user.username;
     }
-    const response = await fetch(`${USER_URL}/${user.id}`, {
-      method: "PATCH",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(newValues)
-    });
-    console.log(`${USER_URL}/${user.id}`);
-    console.log(`${$current_user.id}`);
-// debug up there
-    if (!response.ok) {
-      errorMessage = "Submit failed. Please try again.";
-      return;
-    }
-
-    successMessage = "Change successfully! Redirecting...";
-    invalidateAll();
-    setTimeout(() => goto("/about", { replaceState: true }), 2000);
+    // 对于头像，无需复制，直接等待 AvatarSelector 传入新值
   }
 
-  // handle the final deletion application
-  async function handleDelete() {
-    deleteObject.password = passwordV;
-    console.log(deleteObject);
-    // debug
-    if (!passwordV){
-      errorMessage = "Error:empty password!"
-      return;
-    }
-    const response = await fetch(`${USER_URL}/${user.id}`, {
-      method: "DELETE",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(deleteObject)
-    });
-    if (response.ok) {
-        successMessage="Your account has been deleted successfully.";
-        setTimeout(goto("/" ,{ replaceState: true }), 2000); 
-        return;
-      } else {
-        const errorData = await response.json();
-        errorMessage = "Failed to delete account"+errorData;
-      }
-  }
-
+  // 头像选择组件返回选中的头像（可能是 File 对象或 URL 字符串）
   function handleAvatarSelected(event) {
-    avatarV = event.detail.avatar; 
-    console.log('Selected Avatar:', avatarV);
+    avatarV = event.detail.avatar;
   }
 
-  function handleClearing(){
+  // 保存修改时，将新值与原始值对比，打包为 FormData 格式，再发送给后端
+  function saveChanges() {
+    if (editingField === "firstName" && firstNameV !== user.firstName) {
+      newValues.firstName = firstNameV;
+    }
+    if (editingField === "lastName" && lastNameV !== user.lastName) {
+      newValues.lastName = lastNameV;
+    }
+    if (editingField === "dob" && dobV !== user.dob) {
+      newValues.dob = dobV;
+    }
+    if (editingField === "description" && descriptionV !== user.description) {
+      newValues.description = descriptionV;
+    }
+    if (editingField === "userName" && userNameV !== user.username) {
+      newValues.username = userNameV;
+    }
+    // 针对头像的处理
+    if (editingField === "avatar" && avatarV && avatarV !== user.avatarUrl) {
+      if (avatarV instanceof File) {
+        newValues.avatar = avatarV;
+      } else if (typeof avatarV === "string") {
+        newValues.avatarUrl = avatarV;
+      }
+    }
+    // 如果用户没有进行头像编辑，则补充当前用户的头像 URL
+    if (!("avatar" in newValues) && !("avatarUrl" in newValues)) {
+      newValues.avatarUrl = user.avatarUrl || "/images/uploads/icon-default.png";
+    }
+
+    if (Object.keys(newValues).length > 0) {
+      const formData = new FormData();
+      for (const key in newValues) {
+        formData.append(key, newValues[key]);
+      }
+      fetch(`${USER_URL}/${user.id}`, {
+        method: "PATCH",
+        body: formData,
+        credentials: "include",
+      }).then(response => {
+        if (response.ok) {
+          successMessage = "Profile updated successfully!";
+          errorMessage = "";
+          setTimeout(() => goto("/about", { replaceState: true }), 1000);
+        } else {
+          errorMessage = "Failed to update profile.";
+          successMessage = "";
+        }
+      }).catch(err => {
+        errorMessage = "Error during update.";
+        successMessage = "";
+      });
+
+      // 同步更新前端 store
+      current_user.update(u => ({ ...u, ...newValues }));
+      successMessage = "Profile updated successfully!";
+      errorMessage = "";
+    } else {
+      errorMessage = "No changes detected.";
+      successMessage = "";
+    }
+
     newValues = {};
+    editingField = null;
   }
 </script>
 
 <svelte:head>
-  <title>Edit My Profile</title>
+  <title>Edit Profile</title>
 </svelte:head>
-<h1>Edit my Profile here</h1>
 
-{#if isLoggedIn === false}
-  <p>Hi there! Please login to see your personalized homepage.</p>
-{:else}
-  <div class="container">
-    <div class="profile-field">
-      <span>First Name: {user.firstName}</span>
-      <div class="edit-container">
-        {#if editingField === "firstName"}
-          <button class="save-button" on:click={() => saveChanges("firstName")}>Save</button>
-          
-          <input
-            type="text"
-            bind:value={firstNameV}
-            on:keydown={(e) => e.key === "Enter" && saveChanges("firstName")}
-          />
-        {:else}
-          <button class="edit-button" on:click={() => startEditing("firstName")}>Edit</button>
-        {/if}
-      </div>
-    </div>
-
-    <div class="profile-field">
-      <span>First Name: {user.lastName}</span>
-      <div class="edit-container">
-        {#if editingField === "lastName"}
-          <button class="save-button" on:click={() => saveChanges("lastName")}>Save</button>
-          <input
-            type="text"
-            bind:value={lastNameV}
-            on:keydown={(e) => e.key === "Enter" && saveChanges("lastName")}
-          />
-        {:else}
-          <button class="edit-button" on:click={() => startEditing("lastName")}>Edit</button>
-        {/if}
-      </div>
-    </div>
-
-    <div class="profile-field">
-      <span>Date of Birth: {user.dob}</span>
-      <div class="edit-container">
-        {#if editingField === "dob"}
-          <button class="save-button" on:click={() => saveChanges("dob")}>Save</button>
-          <input
-            type="date"
-            bind:value={dobV}
-            on:keydown={(e) => e.key === "Enter" && saveChanges("dob")}
-          />
-        {:else}
-          <button class="edit-button" on:click={() => startEditing("dob")}>Edit</button>
-        {/if}
-      </div>
-    </div>
-
-    <div class="profile-field">
-      <span>Description: {user.description}</span>
-      <div class="edit-container">
-        {#if editingField === "description"}
-          <button class="save-button" on:click={() => saveChanges("description")}>Save</button>
-          <input
-            type="text"
-            bind:value={descriptionV}
-            on:keydown={(e) => e.key === "Enter" && saveChanges("description")}
-          />
-        {:else}
-          <button class="edit-button" on:click={() => startEditing("description")}>Edit</button>
-        {/if}
-      </div>
-    </div>
-
-    <div class="profile-field">
-      <span>User Name: {user.username}</span>
-      <div class="edit-container">
-        {#if editingField === "userName"}
-          <button class="save-button" on:click={() => saveChanges("userName")}>Save</button>
-          <input
-            type="text"
-            bind:value={userNameV}
-            on:keydown={(e) => e.key === "Enter" && saveChanges("userName")}
-          />
-        {:else}
-          <button class="edit-button" on:click={() => startEditing("userName")}>Edit</button>
-        {/if}
-      </div>
-    </div>
-
-    <div class="profile-field">
-      <div>avatar:<img src={avatar} alt="user_image" class="current-img"></div>
-      <div class="edit-container">
+<div class="container">
+  <h1>Edit Profile</h1>
+  {#if !isLoggedIn}
+    <p>Please log in to edit your profile.</p>
+  {:else}
+    <div class="profile-container">
+      <!-- 头像部分 -->
+      <div class="avatar-section">
         {#if editingField === "avatar"}
-          <button class="save-button" on:click={() => saveChanges("avatar")}>Save</button>
-          
-          <AvatarSelector on:avatarSelected={handleAvatarSelected}/>
+          <AvatarSelector on:avatarSelected={handleAvatarSelected} />
+          <p class="hint">Choose or upload a new avatar</p>
         {:else}
-          <button class="edit-button" on:click={() => startEditing("avatar")}>Edit</button>
+          <img
+            src={currentAvatar}
+            alt="Profile Avatar"
+            class="avatar"
+            on:click={() => startEditing("avatar")}
+          />
+        {/if}
+      </div>
+
+      <!-- First Name -->
+      <div class="profile-field">
+        <label>First Name</label>
+        {#if editingField === "firstName"}
+          <input type="text" bind:value={firstNameV} placeholder="First Name" />
+        {:else}
+          <button type="button" class="field-value" on:click={() => startEditing("firstName")}>
+            {user.firstName}
+          </button>
+        {/if}
+      </div>
+
+      <!-- Last Name -->
+      <div class="profile-field">
+        <label>Last Name</label>
+        {#if editingField === "lastName"}
+          <input type="text" bind:value={lastNameV} placeholder="Last Name" />
+        {:else}
+          <button type="button" class="field-value" on:click={() => startEditing("lastName")}>
+            {user.lastName}
+          </button>
+        {/if}
+      </div>
+
+      <!-- Date of Birth -->
+      <div class="profile-field">
+        <label>Date of Birth</label>
+        {#if editingField === "dob"}
+          <input type="date" bind:value={dobV} />
+        {:else}
+          <button type="button" class="field-value" on:click={() => startEditing("dob")}>
+            {user.dob}
+          </button>
+        {/if}
+      </div>
+
+      <!-- Description -->
+      <div class="profile-field">
+        <label>Description</label>
+        {#if editingField === "description"}
+          <textarea bind:value={descriptionV} placeholder="Description"></textarea>
+        {:else}
+          <button type="button" class="field-value" on:click={() => startEditing("description")}>
+            {user.description}
+          </button>
+        {/if}
+      </div>
+
+      <!-- Username -->
+      <div class="profile-field">
+        <label>Username</label>
+        {#if editingField === "userName"}
+          <input type="text" bind:value={userNameV} placeholder="Username" />
+        {:else}
+          <button type="button" class="field-value" on:click={() => startEditing("userName")}>
+            {user.username}
+          </button>
         {/if}
       </div>
     </div>
-
-  </div>
-  <button class="submit-button" on:click={submitNewValue}>Submit</button>
-  <button on:click={handleClearing} class="submit-button">Clear all edition</button>
-
-  <br>
-  {#if deletingField !== "deleting"}
-  <button class="delete-button " on:click={() => startDelteing("deleting")}>Delete my account</button>
+    <button class="submit-button" on:click={saveChanges}>
+      Save Changes
+    </button>
+    {#if successMessage}
+      <p class="successMessage">{successMessage}</p>
+    {/if}
+    {#if errorMessage}
+      <p class="errorMessage">{errorMessage}</p>
+    {/if}
   {/if}
-  {#if deletingField === "deleting"}
-  <button class="delete-button " on:click={() => startDelteing("void")}>Back</button>
-  <p>Please type in your password to confirm the deletion:</p>
-  <label for="input-password">Password:</label>
-  <input
-  id="input-password"
-  type="password"
-  name="password"
-  required
-  bind:value={passwordV}
-/>
-<button on:click={handleDelete} class="delete-button">Confirm Account Deletion</button>
-  {/if}
-  <p class="successMessage">{successMessage}</p>
-{/if}
-<span class="errorMessage">{errorMessage}</span>
+</div>
 
 <style>
   .container {
+    max-width: 600px;
+    margin: 80px auto;
+    padding: 40px;
+    background: #fff;
+    border: 1px solid #ddd;
+    text-align: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  
+  h1 {
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    font-weight: 700;
+  }
+
+  .profile-container {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    max-width: 500px;
+    gap: 20px;
+    align-items: stretch;
+    margin-bottom: 20px;
   }
 
-  .profile-field {
-    display: grid;
-    grid-template-columns: auto auto 1fr;
-    align-items: center;
-    padding: 8px;
-    border-bottom: 1px solid #ddd;
-    gap: 10px;
-  }
-
-  .edit-container {
+  /* 头像部分 */
+  .avatar-section {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 10px;
+    margin-bottom: 20px;
   }
 
-  input {
-    width: 150px;
-    padding: 5px;
+  .avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ddd;
+    cursor: pointer;
+  }
+
+  .hint {
+    font-size: 0.85rem;
+    color: #777;
+    margin-top: 5px;
+  }
+
+  /* 各字段样式 */
+  .profile-field {
+    text-align: left;
+  }
+
+  .profile-field label {
+    display: block;
+    font-size: 0.9rem;
+    color: #555;
+    margin-bottom: 5px;
+  }
+
+  /* 用 button 替换 div.field-value，并重置默认按钮样式 */
+  .field-value {
+    width: 100%;
+    padding: 10px;
+    background: #f6f6f6;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 1rem;
+    color: #555;
+  }
+  
+  .field-value:focus {
+    outline: none;
+    border-color: #ccc;
+  }
+  
+  input[type="text"],
+  input[type="date"],
+  textarea {
+    width: 100%;
+    padding: 10px;
+    font-size: 1rem;
     border: 1px solid #ccc;
     border-radius: 4px;
   }
 
-  .edit-button,
-  .save-button {
-    background: #007bff;
-    color: white;
+  textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  .submit-button {
+    background: #000;
+    color: #fff;
     border: none;
-    padding: 5px 10px;
+    padding: 12px 20px;
+    font-size: 1rem;
     cursor: pointer;
-    border-radius: 5px;
-    margin-left: 20px;
-    margin-right: 20px;
+    border-radius: 4px;
+    transition: background 0.3s;
   }
-
-  .edit-button:hover,
-  .save-button:hover {
-    background: #0056b3;
+  
+  .submit-button:hover {
+    background: #333;
   }
-
-  .current-img {
-    width: 40px;
-    margin-left: 10px;
+  
+  .successMessage {
+    color: green;
+    margin-top: 10px;
   }
-  .delete-button {
-  background: #dc3545;  
-  color: white;
-  border: none;
-  padding: 5px 10px;
-  cursor: pointer;
-  border-radius: 5px;
-  margin-left: 20px;
-  margin-right: 20px;
-  margin-top: 20px;
-}
-
-.delete-button:hover {
-  background: #bd2130;  
-}
-
-.submit-button {
-  background: #28a745;  
-  color: white;
-  border: none;
-  padding: 5px 10px;
-  cursor: pointer;
-  border-radius: 5px;
-  margin-left: 20px;
-  margin-right: 20px;
-  margin-top: 20px;
-}
-
-.submit-button:hover {
-  background: #218838; 
-}
-
-.errorMessage {
-  color: red;
-}
-
-.successMessage {
-  color: green;
-}
+  
+  .errorMessage {
+    color: red;
+    margin-top: 10px;
+  }
 </style>

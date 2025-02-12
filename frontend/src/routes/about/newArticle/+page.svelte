@@ -3,7 +3,8 @@
     import TinyEditor from "$lib/components/TinyEditor.svelte";
     import {ARTICLE_URL} from "$lib/js/api-urls.js";
     import { current_user } from "$lib/js/stores.js";
-
+    import { goto } from "$app/navigation";
+    import { invalidateAll } from "$app/navigation";
 
     let postContent = ''; 
     let title = "";
@@ -37,6 +38,9 @@
 
       if (response.ok) {
           console.log('upload sucessful!');
+          invalidateAll();
+          setTimeout(() => goto("/about/myArticles", { replaceState: true }), 1000);
+
       } else {
           console.error('upload failed!');
       }
