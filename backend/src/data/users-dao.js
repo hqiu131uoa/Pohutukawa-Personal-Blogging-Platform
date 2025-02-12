@@ -6,7 +6,21 @@ import { hashPassword, verifyPassword } from "./password-utils.js";
 
 export async function getAllUsers() {
   const db = await getDatabase();
-  const query = `SELECT id, firstName, lastName, username, dob, description, avatarUrl, isAdmin, createdAt FROM users`;
+  const query = `SELECT 
+  u.id, 
+  u.firstName, 
+  u.lastName, 
+  u.username, 
+  u.dob, 
+  u.description, 
+  u.avatarUrl, 
+  u.isAdmin, 
+  u.createdAt, 
+  COUNT(a.id) AS article_count
+FROM users u
+LEFT JOIN articles a ON u.id = a.user_id
+GROUP BY u.id, u.firstName, u.lastName, u.username, u.dob, 
+       u.description, u.avatarUrl, u.isAdmin, u.createdAt;`;
   try {
     const users = await db.all(query);
     return users;
