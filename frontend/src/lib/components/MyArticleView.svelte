@@ -4,6 +4,9 @@
   import CommentStructure from "./commentStructure.svelte";
   import Likes from "$lib/components/Likes.svelte";
   import TinyEditor from "$lib/components/TinyEditor.svelte";
+  import { goto } from "$app/navigation";
+  import { invalidateAll } from "$app/navigation";
+  import { tick } from "svelte";
 
   export let article = null;
   let editing = false;
@@ -14,20 +17,17 @@
 
   $: articleId = article ? article.id : null;
 
-
   $: if (article && !editing) {
     editTitle = article.article_title;
     editContent = article.content;
   }
 
-  
-
-  // 图片上传处理函数，模仿 TinyEditor 的处理逻辑
+  // 图片上传处理函数
   function handleImageUpload(blobInfo, success, failure) {
     try {
       const file = blobInfo.blob();
       const filename = blobInfo.filename();
-      editCover = { file, filename }; // 保存新上传的图片信息
+      editCover = { file, filename }; // 保存上传的图片信息
       const tempUrl = URL.createObjectURL(file);
       success(tempUrl);
     } catch (error) {
@@ -39,11 +39,9 @@
   async function submitEdit() {
     const formData = new FormData();
     formData.append("article_title", editTitle);
-    // 注意：这里保证即使未修改，也会发送原始内容
     formData.append("content", editContent);
     formData.append("user_id", $current_user.id);
 
-    // 处理封面图片：如果用户上传了新图片，则提交该文件；否则提交原封面 URL（如果存在）
     if (editCover) {
       if (editCover.file) {
         formData.append("cover", editCover.file);
@@ -54,8 +52,6 @@
       formData.append("cover_url", article.cover_url);
     }
 
-    // 如果后端要求其他字段（例如 created_at 等），也可以在此添加
-
     try {
       const response = await fetch(`${ARTICLE_URL}/${article.id}`, {
         method: "PATCH",
@@ -63,10 +59,9 @@
         body: formData
       });
       if (response.ok) {
-        // get the article object from the backend
-         const updatedArticle = await fetchAndUpdate();
-        article = updatedArticle; // refresh the page
-        editing = false; // leave edition mode
+        const updatedArticle = await fetchAndUpdate();
+        article = updatedArticle;
+        editing = false;
       } else {
         console.error("Update failed!");
       }
@@ -76,31 +71,46 @@
   }
 
   async function fetchAndUpdate() {
-    const response =await fetch(`${ARTICLE_URL}/${article.id}`);
+    const response = await fetch(`${ARTICLE_URL}/${article.id}`);
     if (!response.ok) {
-        console.error("Failed to fetch article");
-        article = null;
-      } else {
-        const data = await response.json();
-        article = Array.isArray(data) && data.length ? data[0] : null;
-        return article;
-      }  
+      console.error("Failed to fetch article");
+      article = null;
+    } else {
+      const data = await response.json();
+      article = Array.isArray(data) && data.length ? data[0] : null;
+      return article;
+    }
+  }
+
+  async function handleDelete() {
+    try {
+      const response = await fetch(`${ARTICLE_URL}/${article.id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (response.status === 404) {
+        return;
+      }
+      fetchAndUpdate();
+      await tick();
+      setTimeout(() => goto("/about/myArticles", { replaceState: true }), 2000);
+    } catch (error) {
+      console.error("Error updating article:", error);
+    }
   }
 </script>
 
 {#if article}
   <div class="article-view">
     {#if editing}
-      <!-- edition mode -->
+      <!-- 编辑模式 -->
       <form class="edit-form">
         <span>Title:</span>
         <input type="text" bind:value={editTitle} />
 
         <span>Content:</span>
-        <!-- 使用 TinyEditor 进行内容编辑，同时传入 imageUploadHandler 以支持封面图片更新 -->
         <TinyEditor bind:value={editContent} imageUploadHandler={handleImageUpload} />
 
-        <!-- 显示当前封面图片预览（如果有的话） -->
         <div class="cover-preview">
           <p>Current Cover:</p>
           {#if article.cover_url}
@@ -110,16 +120,21 @@
         <div class="buttons">
           <button on:click={submitEdit}>Confirm</button>
           <button on:click={() => (editing = false)}>Cancel</button>
+          <button on:click={handleDelete}>Delete this article</button>
         </div>
       </form>
     {:else}
-    <!-- display mode -->
-      <h1>{article.article_title}</h1>
+      <!-- 展示模式 -->
+      <div class="title-container">
+        <h1>{article.article_title}</h1>
+        <button class="edit-button" on:click={() => (editing = true)}>Edit</button>
+      </div>
       <p><em>{article.created_at}</em></p>
       <p><em>{article.user_name}</em></p>
-      <img src={article.cover_url} alt="Cover_image" />
+      {#if article.cover_url}
+        <img src={article.cover_url} alt="Cover_image" />
+      {/if}
       <div class="content">{@html article.content}</div>
-      <button on:click={() => (editing = true)}>Edit</button>
       {#if article.id}
         <Likes type="article" objectId={article.id} />
         <CommentStructure bind:articleId={article.id} parentId={null} />
@@ -136,10 +151,30 @@
     background: #f4f4f4;
     border-radius: 8px;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    text-align: left;
+  }
+  /* 新增的标题容器：Flex 布局使标题左对齐，编辑按钮右对齐 */
+  .title-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
   }
   h1 {
     font-size: 24px;
-    margin-bottom: 10px;
+    margin: 0;
+  }
+  /* 编辑按钮样式 */
+  .edit-button {
+    padding: 0.5rem 1rem;
+    border: none;
+    background: #007bff;
+    color: white;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+  .edit-button:hover {
+    background: #0056b3;
   }
   p {
     color: #777;
@@ -148,13 +183,13 @@
     margin-top: 20px;
     font-size: 16px;
     line-height: 1.6;
+    text-align: left;
   }
   .edit-form {
     display: flex;
     flex-direction: column;
     gap: 1rem;
   }
-
   .buttons {
     display: flex;
     gap: 1rem;

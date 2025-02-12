@@ -156,18 +156,43 @@ export const updateUser = async (req, res) => {
     const user = req.user;
     console.log("User is:", user);
     const updatedUser = req.body;
+
+    try {
+      if (!req.file && !req.body.avatarUrl) {
+          return res.status(400).json({ message: "No avatar provided" });
+      }
+      
+      const SERVER_URL = "http://localhost:3000";
+
+      let avatarUrl;
+      if (req.file) {
+          avatarUrl = `${SERVER_URL}/images/uploads/${req.file.filename}`;
+      } else {
+          avatarUrl = req.body.avatarUrl || `${SERVER_URL}/images/uploads/icon-default.png`;
+      }
+     
     
-    const request_id = parseInt(req.params.id);
-    const data = { ...updatedUser, id: request_id };
-    console.log("Updated user data:", data);
-    if (!user) {
-        return res.json({ message: "User for this id doesn't exist!" });
-    } else if (req.user.id !== request_id) {
+
+      
+    const request_id =parseInt(req.params.id);
+    const data ={...updatedUser,id:request_id,avatarUrl};
+    console.log("usersuer",data);
+    if(!user){
+        return res.json({ message: "User for this id doesn't exeit!"})
+    }
+    else if (req.user.id !== request_id) {
+
         return res.status(403).json({ message: 'Forbidden!' });
     } else {
         const response = updateUserData(data);
         return res.json({ message: `Congratulations, successfully updated the information!` });
     }
+
+  } catch (error) {  console.error(error);
+    return res.status(500).json({ message: 'Registration failed' });}
+
+
+
 };
 
 // **Delete user account**
@@ -188,13 +213,17 @@ export const deleteUserAccountController = async (req, res) => {
   // **Non-admins must provide password verification; Admins bypass password verification**
   if (!user.isAdmin) {
     const { password } = req.body;
+    console.log("sdasdada",req.body)
     if (!password) {
       return res.status(400).json({ message: "Password is required to delete the account." });
     }
 
     try {
+
       // **Verify the password using argon2 (note: user.password should be the hashed password stored in the database)**
-      const isValid = await verifyPassword(user.password, password);
+
+      const isValid = await verifyPassword(user.passwordHash, password);
+
       if (!isValid) {
         return res.status(403).json({ message: "Password is incorrect." });
       }
@@ -207,8 +236,9 @@ export const deleteUserAccountController = async (req, res) => {
   try {
     // **After password verification or admin bypass, delete the user record using the DAO method**
     await deleteUserAccount(request_id);
-    return res.json({ message: "Account deleted successfully." });
-  } catch (error) {
+    return res.cookie('authToken', '', { expires: new Date(0) })
+    .json({ message: "Account deleted successfully." });
+    } catch (error) {
     console.error("Error deleting account:", error);
     return res.status(500).json({ message: error.message });
   }

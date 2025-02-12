@@ -110,7 +110,7 @@
   .confirm-button {
     padding: 10px 16px;
     font-size: 16px;
-    background-color: #28a745;
+    background-color: black;
     color: white;
     border: none;
     border-radius: 6px;
@@ -120,6 +120,6 @@
   }
 
   .confirm-button:hover {
-    background-color: #218838;
+    background-color:rgba(0, 0, 0, 0.8);
   }
 </style>

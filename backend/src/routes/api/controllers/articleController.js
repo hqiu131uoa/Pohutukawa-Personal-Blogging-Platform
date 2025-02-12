@@ -1,4 +1,8 @@
-import { getArticleWithArticleID, getAllArticle, getArticleFromAuthorID, getArticleByDate, createArticle, updateArticleWithNewData } from "../../../data/articles-dao.js";
+
+import {getArticleWithArticleID, getAllArticle, getArticleFromAuthorID,getArticleByDate,createArticle,updateArticleWithNewData,deleteArticleByArticleId} from "../../../data/articles-dao.js";
+
+
+
 
 // **Get articles with various search and filter options**
 export const getArticle = async (req, res) => {
@@ -143,7 +147,9 @@ export const deleteArticle = async (req, res) => {
     if (!article) {
       return res.status(404).json({ message: "Article not found." });
     }
-    if (article.user_id !== user.id) {
+    console.log("articleidis",article[0].user_id);
+    console.log("useridis",user.id);
+    if (article[0].user_id !== user.id) {
       return res.status(403).json({ message: "Forbidden! You can only delete your own articles." });
     }
 

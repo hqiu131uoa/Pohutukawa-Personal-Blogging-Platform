@@ -23,9 +23,12 @@ router.post('/login', userController.login);
 router.post('/logout', userController.logout);
 // **Route to get user info**
 router.get('/:id', userController.getUserInfo);
-// **Route to update user info**
-router.patch('/:id', requiresAuthentication, userController.updateUser);
-// **Route to delete user account**
+
+
+
+router.patch('/:id', requiresAuthentication,upload.single('avatar'), userController.updateUser);
+// router.delete('/:id', requiresAuthentication, userController.deleteUser);
+
 router.delete('/:id', requiresAuthentication, userController.deleteUserAccountController);
 // **Route to login as an admin**
 router.post('/admin/login', userController.adminLogin);

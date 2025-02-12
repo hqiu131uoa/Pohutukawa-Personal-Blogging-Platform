@@ -1,21 +1,21 @@
 <script>
   import { selectedArticle } from "$lib/js/stores.js"; 
-  import ArticleNavbar from "../../lib/components/ArticleNavbar.svelte";
+  import ArticleNavbar from "$lib/components/ArticleNavbar.svelte";
   import SearchAndSort from "$lib/components/SearchAndSort.svelte";
   import { onMount } from "svelte";
   import { ARTICLE_URL } from "$lib/js/api-urls.js";
   import { goto } from "$app/navigation";
-  
+  import { page } from "$app/stores";
+
   let searchQuery = "";
   let sortOption = "newest";
-  let searchType = "title"; // 新增：搜索模式，默认为按标题搜索
+  let searchType = "title"; // 默认按标题搜索
   let articles = [];
-  let page = 1;
+  let pageNumber = 1;
   let limit = 10;
 
   async function fetchArticles() {
-    // 构造查询字符串，确保传递 search、orderBy（即 sortOption）和 searchType 参数
-    const url = `${ARTICLE_URL}?search=${encodeURIComponent(searchQuery)}&orderBy=${encodeURIComponent(sortOption)}&searchType=${encodeURIComponent(searchType)}&page=${page}&limit=${limit}`;
+    const url = `${ARTICLE_URL}?search=${encodeURIComponent(searchQuery)}&orderBy=${encodeURIComponent(sortOption)}&searchType=${encodeURIComponent(searchType)}&page=${pageNumber}&limit=${limit}`;
     const response = await fetch(url);
     const data = await response.json();
 
@@ -29,100 +29,157 @@
 
   const handleSearch = (query) => {
     searchQuery = query;
-    page = 1; // 重置页码
+    pageNumber = 1;
     fetchArticles();
   };
 
   const handleSortChange = (option) => {
     sortOption = option;
-    page = 1; // 重置页码
+    pageNumber = 1;
     fetchArticles();
   };
 
-  // 处理组件派发的 updateArticles 事件，同时更新搜索模式（searchType）
+  // 处理更新事件，同时更新搜索模式
   const handleConfirm = (event) => {
     const { search, sort, searchType: mode } = event.detail;
     searchQuery = search;
     sortOption = sort;
     searchType = mode;
-    page = 1; // 重置页码
+    pageNumber = 1;
     fetchArticles();
   };
 
   function handleSelectArticle(article) {
-    goto(`/articles/${article.id}`); 
-  };
+    goto(`/articles/${article.id}`);
+  }
 
   function prevPage() {
-    if (page > 1) {
-      page -= 1;
+    if (pageNumber > 1) {
+      pageNumber -= 1;
       fetchArticles();
     }
   }
 
   function nextPage() {
-    // 根据实际情况判断是否存在下一页
-    page += 1;
+    pageNumber += 1;
     fetchArticles();
   }
 
   onMount(() => {
     fetchArticles();
   });
+
+  // 判断是否处于文章详情模式（假设详情页路由为 /articles/[id]）
+  $: isArticleDetail = $page.params.id !== undefined;
 </script>
 
-<div class="container">
-  <div class="sidebar">
-    <SearchAndSort 
-      searchQuery={searchQuery} 
-      sortOption={sortOption} 
-      bind:searchType={searchType}
-      onSearch={handleSearch} 
-      onSortChange={handleSortChange}
-      on:updateArticles={handleConfirm}
-    />
-    <ArticleNavbar {articles} on:ArticleSelected={e => handleSelectArticle(e.detail)} />
-    <div class="pagination">
-      <button on:click={prevPage} disabled={page === 1}>Previous</button>
-      <span>Page {page}</span>
-      <button on:click={nextPage}>Next</button>
+{#if isArticleDetail}
+  <!-- 详情模式：左侧导航栏收缩，右侧显示文章内容 -->
+  <div class="container with-detail">
+    <div class="sidebar">
+      <div class="search-sort-container">
+        <SearchAndSort 
+          {searchQuery} 
+          {sortOption} 
+          bind:searchType
+          onSearch={handleSearch} 
+          onSortChange={handleSortChange}
+          on:updateArticles={handleConfirm}
+        />
+      </div>
+      <!-- 详情模式下，导航栏不扩展 -->
+      <ArticleNavbar {articles} expanded={false} on:ArticleSelected={e => handleSelectArticle(e.detail)} />
+      <div class="pagination">
+        <button on:click={prevPage} disabled={pageNumber === 1}>Previous</button>
+        <span>Page {pageNumber}</span>
+        <button on:click={nextPage}>Next</button>
+      </div>
     </div>
-  </div>
-
     <div class="content">
       <slot />
     </div>
-</div>
+  </div>
+{:else}
+  <!-- Full 模式：仅显示居中的导航栏；在 full 模式下将 SearchAndSort 组件加长 -->
+  <div class="container full">
+    <div class="sidebar">
+      <div class="search-sort-container">
+        <SearchAndSort 
+          {searchQuery} 
+          {sortOption} 
+          bind:searchType
+          onSearch={handleSearch} 
+          onSortChange={handleSortChange}
+          on:updateArticles={handleConfirm}
+        />
+      </div>
+      <!-- full 模式下，传递 expanded 为 true -->
+      <ArticleNavbar {articles} expanded={true} on:ArticleSelected={e => handleSelectArticle(e.detail)} />
+      <div class="pagination">
+        <button on:click={prevPage} disabled={pageNumber === 1}>Previous</button>
+        <span>Page {pageNumber}</span>
+        <button on:click={nextPage}>Next</button>
+      </div>
+    </div>
+  </div>
+{/if}
 
 <style>
+  /* 通用布局 */
   .container {
-    display: flex;
-    justify-content: space-between;  /* ✅ 让 sidebar 和 content 有间距 */
-    align-items: flex-start;
     width: 100%;
-    max-width: 1600px;
+    max-width: 1800px;
     margin: 0 auto;
-    gap: 30px;  /* ✅ 增加 sidebar 和 content 之间的间距 */
-}
-  .sidebar {
-    width: 25%; /* ✅ 增加 sidebar 宽度 */
-    max-width: 300px; /* ✅ 避免 sidebar 过小 */
+    padding: 1rem;
+  }
+  
+  /* 详情模式下的布局 */
+  .container.with-detail {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 30px;
+  }
+  .container.with-detail .sidebar {
+    width: 25%;
+    max-width: 350px;
+    padding: 1rem;
+  }
+  .container.with-detail .content {
+    flex-grow: 1;
+    max-width: 75%;
     padding: 1rem;
   }
 
-  .content {
-    flex-grow: 1; /* ✅ 让内容区域填满剩余空间 */
-    max-width: 75%; /* ✅ 限制内容区域大小 */
+  /* Full 模式下的布局 */
+  .container.full {
+    display: flex;
+    justify-content: center;
+    align-items: center;
     padding: 1rem;
   }
+  .container.full .sidebar {
+    width: 100%;
+    max-width: 900px;
+    padding: 1rem;
+    text-align: center;
+  }
+  .container.full .sidebar .search-sort-container {
+    width: 100%;
+    text-align: left;
+    margin-bottom: 1rem;
+  }
+  .search-sort-container {
+    margin-left: 20px;
+  }
 
+  /* 分页样式 */
   .pagination {
     margin-top: 1rem;
     display: flex;
     gap: 10px;
     align-items: center;
   }
-
   .pagination button {
     padding: 6px 12px;
     font-size: 14px;
@@ -132,9 +189,24 @@
     color: white;
     cursor: pointer;
   }
-
   .pagination button:disabled {
     background-color: #ccc;
     cursor: not-allowed;
+  }
+
+  /* 响应式设计：当屏幕宽度小于800px时，仅显示右侧内容 */
+  @media (max-width: 800px) {
+    .container.with-detail {
+      flex-direction: column;
+      gap: 0;
+      padding: 1rem;
+    }
+    .container.with-detail .sidebar {
+      display: none;
+    }
+    .container.with-detail .content {
+      max-width: 100%;
+      padding: 1rem;
+    }
   }
 </style>
