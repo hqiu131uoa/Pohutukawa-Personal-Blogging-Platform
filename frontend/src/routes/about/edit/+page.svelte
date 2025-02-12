@@ -17,6 +17,10 @@
   let errorMessage = "";
   let successMessage = "";
 
+  let deletePassword = "";
+  let deleteError = "";
+  let deleteSuccess = "";
+
   // 通过 $ 语法自动订阅 store 的值
   $: user = $current_user;
   $: isLoggedIn = $isLogged;
@@ -109,6 +113,34 @@
 
     newValues = {};
     editingField = null;
+  }
+
+  // 删除账户功能：重新输入密码后发送 DELETE 请求
+  async function deleteAccount() {
+    deleteError = "";
+    deleteSuccess = "";
+    if (!deletePassword) {
+      deleteError = "Please enter your password.";
+      return;
+    }
+    try {
+      const response = await fetch(`${USER_URL}/${user.id}`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: deletePassword })
+      });
+      if (response.ok) {
+        deleteSuccess = "Account deleted successfully.";
+        // 跳转到首页或登录页
+        setTimeout(() => goto(`/`), 2000);
+      } else {
+        const data = await response.json();
+        deleteError = data.message || "Failed to delete account.";
+      }
+    } catch (err) {
+      deleteError = "Error deleting account.";
+    }
   }
 </script>
 
@@ -206,6 +238,18 @@
     {#if errorMessage}
       <p class="errorMessage">{errorMessage}</p>
     {/if}
+    <div class="delete-account">
+      <h2>Delete Account</h2>
+      <p>Please re-enter your password to confirm deletion.</p>
+      <input type="password" bind:value={deletePassword} placeholder="Enter your password" />
+      <button class="delete-button" on:click={deleteAccount}>Delete Account</button>
+      {#if deleteSuccess}
+        <p class="delete-success">{deleteSuccess}</p>
+      {/if}
+      {#if deleteError}
+        <p class="delete-error">{deleteError}</p>
+      {/if}
+    </div>
   {/if}
 </div>
 
@@ -323,6 +367,49 @@
   }
   
   .errorMessage {
+    color: red;
+    margin-top: 10px;
+  }
+
+  .delete-account {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #ddd;
+    text-align: left;
+  }
+  
+  .delete-account h2 {
+    font-size: 1.2rem;
+    margin: 0 0 10px 0;
+  }
+  
+  .delete-account p {
+    font-size: 0.9rem;
+    color: #555;
+  }
+  
+  .delete-button {
+    background: #c00;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background 0.3s;
+    margin-top: 10px;
+  }
+  
+  .delete-button:hover {
+    background: #a00;
+  }
+  
+  .delete-success {
+    color: green;
+    margin-top: 10px;
+  }
+  
+  .delete-error {
     color: red;
     margin-top: 10px;
   }
