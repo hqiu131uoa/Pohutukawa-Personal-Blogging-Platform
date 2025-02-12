@@ -14,10 +14,12 @@ public class UserDashboardPanel extends JPanel {
 
     public UserDashboardPanel(JSONObject userJson) {
         this.currentUser = userJson;
-        setLayout(new BorderLayout(10, 10));
-        setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        setLayout(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.fill = GridBagConstraints.BOTH;
 
-        // 顶部区域：显示欢迎信息和登出按钮
+        //top welcome and logout
         JPanel topPanel = new JPanel(new BorderLayout());
         welcomeLabel = new JLabel("Welcome, " + userJson.optString("username", "User"));
         welcomeLabel.setFont(new Font("Arial", Font.BOLD, 18));
@@ -25,12 +27,16 @@ public class UserDashboardPanel extends JPanel {
 
         logoutButton = new JButton("Logout");
         topPanel.add(logoutButton, BorderLayout.EAST);
-        add(topPanel, BorderLayout.NORTH);
 
-        // 为登出按钮添加事件，切换回登录界面
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.weightx = 1;
+        add(topPanel, gbc);
+
+        // actionlistener
         logoutButton.addActionListener(e -> handleLogout());
 
-        // 中间区域：显示用户描述
+        // description
         String description = userJson.optString("description", "No description available.");
         descriptionArea = new JTextArea(description);
         descriptionArea.setEditable(false);
@@ -38,12 +44,20 @@ public class UserDashboardPanel extends JPanel {
         descriptionArea.setWrapStyleWord(true);
         descriptionArea.setFont(new Font("Arial", Font.PLAIN, 14));
         JScrollPane descScroll = new JScrollPane(descriptionArea);
-        descScroll.setPreferredSize(new Dimension(400, 100));
-        add(descScroll, BorderLayout.CENTER);
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        gbc.weightx = 1;
+        gbc.weighty = 0.2; // description 40%
+        add(descScroll, gbc);
 
         // 底部区域：嵌入用户列表面板
         userTable = new UserTablePanel();
-        add(userTable, BorderLayout.SOUTH);
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        gbc.weightx = 1;
+        gbc.weighty = 0.7; // table 60%
+        add(userTable, gbc);
     }
 
     /**
@@ -55,6 +69,7 @@ public class UserDashboardPanel extends JPanel {
         AdminJPanel.resetAuthCookie();
         AdminJPanel loginPanel = new AdminJPanel();
         topFrame.setContentPane(loginPanel);
+        topFrame.setSize(350, 200);
         topFrame.revalidate();
         topFrame.repaint();
     }

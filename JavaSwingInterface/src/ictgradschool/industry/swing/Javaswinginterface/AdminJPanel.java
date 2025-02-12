@@ -27,34 +27,51 @@ public class AdminJPanel extends JPanel {
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
+        Font customFont = new Font("Arial", Font.BOLD, 14);
+
 
         // Username Label
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        add(new JLabel("Username:"), gbc);
+       gbc.gridx = 0;
+       gbc.gridy = 0;
+       JLabel usernameLabel = new JLabel("Username:");
+       usernameLabel.setFont(customFont);
+       add(usernameLabel, gbc);
+  
+       gbc.gridx = 1;
+       gbc.weightx = 1.0; // 增加水平权重
+       gbc.fill = GridBagConstraints.HORIZONTAL; // 使输入框水平填充
+       usernameField = new JTextField(15);
+       add(usernameField, gbc);
 
-        gbc.gridx = 1;
-        usernameField = new JTextField(15);
-        add(usernameField, gbc);
-
+        
         // Password Label
         gbc.gridx = 0;
         gbc.gridy = 1;
-        add(new JLabel("Password:"), gbc);
+        gbc.weightx = 0; // 重置水平权重
+        gbc.fill = GridBagConstraints.NONE; // 重置填充
+        JLabel passwordLabel = new JLabel("Password:");
+        passwordLabel.setFont(customFont);
+        add(passwordLabel, gbc);
 
         gbc.gridx = 1;
+        gbc.weightx = 1.0; // 增加水平权重
+        gbc.fill = GridBagConstraints.HORIZONTAL; // 使输入框水平填充
         passwordField = new JPasswordField(15);
         add(passwordField, gbc);
 
         // Login Button
         gbc.gridx = 0;
         gbc.gridy = 2;
+        gbc.weightx = 0; // 重置水平权重
+        gbc.fill = GridBagConstraints.NONE; // 重置填充
+        gbc.anchor = GridBagConstraints.WEST; // left-align
         loginButton = new JButton("Login");
         add(loginButton, gbc);
 
-        // Logout Button（在登录界面可不显示，也可以用于后续其他操作）
+        // quit Button
         gbc.gridx = 1;
-        logoutButton = new JButton("Logout");
+        logoutButton = new JButton("Quit");
+        gbc.anchor = GridBagConstraints.EAST; // right-align
         add(logoutButton, gbc);
 
         // Message Label
@@ -64,9 +81,9 @@ public class AdminJPanel extends JPanel {
         messageLabel.setForeground(Color.RED);
         add(messageLabel, gbc);
 
-        // 绑定按钮事件
+        // actionlistener
         loginButton.addActionListener(e -> handleLogin());
-        logoutButton.addActionListener(e -> handleLogout());
+        logoutButton.addActionListener(e -> handleQuit());
     }
 
     private void handleLogin() {
@@ -140,10 +157,10 @@ public class AdminJPanel extends JPanel {
             protected void done() {
                 try {
                     JSONObject userJson = get();  // 获取 doInBackground 的返回值
-                    JOptionPane.showMessageDialog(AdminJPanel.this, "登录成功！", "成功", JOptionPane.INFORMATION_MESSAGE);
+                    JOptionPane.showMessageDialog(AdminJPanel.this, "Login successful!", "Success", JOptionPane.INFORMATION_MESSAGE);
                     switchToUserDashboard(userJson);
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(AdminJPanel.this, "登录失败：" + e.getMessage(), "错误", JOptionPane.ERROR_MESSAGE);
+                    JOptionPane.showMessageDialog(AdminJPanel.this, "Login failure：" + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
                     messageLabel.setText("Login failed");
                 } finally {
                     loginButton.setEnabled(true);
@@ -194,16 +211,21 @@ public class AdminJPanel extends JPanel {
         JFrame topFrame = (JFrame) SwingUtilities.getWindowAncestor(this);
         UserDashboardPanel dashboard = new UserDashboardPanel(userJson);
         topFrame.setContentPane(dashboard);
+        topFrame.setSize(1000, 800); // 设置窗口大小
         topFrame.revalidate();
         topFrame.repaint();
     }
 
-    private void handleLogout() {
-        usernameField.setText("");
-        passwordField.setText("");
-        // 这里也可以清除 authCookie
-        authCookie = "";
-        JOptionPane.showMessageDialog(this, "Logged out successfully.", "Logout", JOptionPane.INFORMATION_MESSAGE);
+    // private void handleLogout() {
+    //     usernameField.setText("");
+    //     passwordField.setText("");
+    //     // 这里也可以清除 authCookie
+    //     authCookie = "";
+    //     JOptionPane.showMessageDialog(this, "Logged out successfully.", "Logout", JOptionPane.INFORMATION_MESSAGE);
+    // }
+
+    private void handleQuit() {
+        System.exit(0); // 退出程序
     }
     
     // 提供一个静态方法供外部清除 Cookie（例如登出时调用）
