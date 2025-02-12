@@ -186,7 +186,7 @@
       required
       bind:value={lastName}
     />
-
+    <p class="dob-label">Date of Birth:</p>
     <label for="year">Year:</label>
     <select id="year" bind:value={selectedYear}>
       <option value="">Year</option>
@@ -324,5 +324,11 @@
     text-align: center; 
   }
   
+  .dob-label {
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+  text-align: left;
+  grid-column: 1 / span 3; /* if you want it to span all columns in your grid layout */
+}
   
 </style>

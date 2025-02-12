@@ -19,7 +19,7 @@ router.get('/', requiresAuthentication, userController.getAllUsersController);
 router.post('/login', userController.login);
 router.post('/logout', userController.logout);
 router.get('/:id', userController.getUserInfo);
-router.patch('/:id', requiresAuthentication, userController.updateUser);
+router.patch('/:id', requiresAuthentication,upload.single('avatar'), userController.updateUser);
 // router.delete('/:id', requiresAuthentication, userController.deleteUser);
 router.delete('/:id', requiresAuthentication, userController.deleteUserAccountController);
 

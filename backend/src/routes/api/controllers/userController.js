@@ -163,9 +163,25 @@ export const updateUser = async(req,res) =>{
     const user = req.user;
     console.log("user is :",user);
     const updatedUser = req.body;
+
+    try {
+      if (!req.file && !req.body.avatarUrl) {
+          return res.status(400).json({ message: "No avatar provided" });
+      }
+      
+      const SERVER_URL = "http://localhost:3000";
+
+      let avatarUrl;
+      if (req.file) {
+          avatarUrl = `${SERVER_URL}/images/uploads/${req.file.filename}`;
+      } else {
+          avatarUrl = req.body.avatarUrl || `${SERVER_URL}/images/uploads/icon-default.png`;
+      }
+     
     
+      
     const request_id =parseInt(req.params.id);
-    const data ={...updatedUser,id:request_id};
+    const data ={...updatedUser,id:request_id,avatarUrl};
     console.log("usersuer",data);
     if(!user){
         return res.json({ message: "User for this id doesn't exeit!"})
@@ -178,6 +194,8 @@ export const updateUser = async(req,res) =>{
         return res.json({message: `Congragulations, successfully update the information!`})
 
     }
+  } catch (error) {  console.error(error);
+    return res.status(500).json({ message: 'Registration failed' });}
 
 
 };

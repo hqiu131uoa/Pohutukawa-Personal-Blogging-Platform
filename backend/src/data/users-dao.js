@@ -89,10 +89,19 @@ export async function getUserWithUsername(username){
 
 }
 
-export async function getUserWithUserID(id){
-    const db = await getDatabase();
-    const user = await db.get("SELECT * FROM Users WHERE id = ?", parseInt(id));
-    return user;
+export async function getUserWithUserID(id) {
+  const db = await getDatabase();
+  const user = await db.get(
+    `SELECT u.*,
+      (SELECT COUNT(*) FROM articles a WHERE a.user_id = u.id) AS articleCount,
+      (SELECT COUNT(*) FROM likes l WHERE l.article_id IN (SELECT id FROM articles a2 WHERE a2.user_id = u.id)) AS articleLikes,
+      (SELECT COUNT(*) FROM comments c WHERE c.article_id IN (SELECT id FROM articles a3 WHERE a3.user_id = u.id)) AS articleComments,
+      (SELECT COUNT(*) FROM comments WHERE user_id = u.id) AS userCommentCount
+    FROM users u
+    WHERE u.id = ?`,
+    parseInt(id)
+  );
+  return user;
 }
 
 export async function countUserNumber(){
@@ -108,20 +117,23 @@ export async function updateUserData(updatedUserData){
     console.log("userthereis",user);
     console.log("user_password_hash:",user.passwordHash);
     console.log("user description",updatedUserData.description);
+    console.log("user avatarurl",updatedUserData.avatarUrl);
     // if(!user){
     //   return res.status(404).json({ message: 'User not found' });
     // }
 
     const jointUserData = updateUserSchema.validateSync({...user,...updatedUserData},{ abortEarly: false, stripUnknown: true });
     const updateRusult = await db.run(
-      `UPDATE Users SET username = ?, firstName = ?, lastName = ?, dob = ?, description = ?, passwordHash = ? WHERE id = ?`,
+      `UPDATE Users SET username = ?, firstName = ?, lastName = ?, dob = ?, description = ?, passwordHash = ?, avatarUrl = ? WHERE id = ?`,
           jointUserData.username, //should be modified by some way.
           jointUserData.firstName,
           jointUserData.lastName,
           jointUserData.dob,
           jointUserData.description,
           user.passwordHash,
+          updatedUserData.avatarUrl,
           updatedUserData.id
+          
         );
 
     return { message: 'User updated successfully', changes: updateRusult.changes };
