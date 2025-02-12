@@ -220,13 +220,14 @@ export const deleteUserAccountController = async (req, res) => {
   // 非管理员必须提供密码进行验证，管理员则绕过密码验证
   if (!user.isAdmin) {
     const { password } = req.body;
+    console.log("sdasdada",req.body)
     if (!password) {
       return res.status(400).json({ message: "Password is required to delete the account." });
     }
 
     try {
       // 使用 argon2 验证密码（注意：user.password 应为数据库中存储的哈希）
-      const isValid = await verifyPassword(user.password, password);
+      const isValid = await verifyPassword(user.passwordHash, password);
       if (!isValid) {
         return res.status(403).json({ message: "Password is incorrect." });
       }
@@ -239,8 +240,9 @@ export const deleteUserAccountController = async (req, res) => {
   try {
     // 密码验证通过或管理员绕过验证后，调用 DAO 方法删除用户记录
     await deleteUserAccount(request_id);
-    return res.json({ message: "Account deleted successfully." });
-  } catch (error) {
+    return res.cookie('authToken', '', { expires: new Date(0) })
+    .json({ message: "Account deleted successfully." });
+    } catch (error) {
     console.error("Error deleting account:", error);
     return res.status(500).json({ message: error.message });
   }
