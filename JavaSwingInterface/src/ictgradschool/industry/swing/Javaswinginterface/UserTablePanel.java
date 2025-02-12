@@ -19,7 +19,7 @@ public class UserTablePanel extends JPanel {
     private JButton refreshButton;
     private JButton deleteButton;
 
-    // 后端 API 地址（根据实际情况修改）
+    // **Backend API URL (modify as needed)**
     private static final String USERS_API_URL = "http://localhost:3000/api/users";
 
     public UserTablePanel() {
@@ -27,13 +27,13 @@ public class UserTablePanel extends JPanel {
         tableModel = new UserTableModel();
         userTable = new JTable(tableModel);
 
-        // columnModel
+        // **Configure column model**
         TableColumnModel columnModel = userTable.getColumnModel();
-        columnModel.getColumn(0).setPreferredWidth(20); // ID 
-        columnModel.getColumn(4).setPreferredWidth(350); // Description
-        columnModel.getColumn(5).setPreferredWidth(80); // Authored Articles
+        columnModel.getColumn(0).setPreferredWidth(20); // **ID column**
+        columnModel.getColumn(4).setPreferredWidth(350); // **Description column**
+        columnModel.getColumn(5).setPreferredWidth(80); // **Authored Articles column**
 
-        // row color
+        // **Configure row color**
         userTable.setDefaultRenderer(Object.class, new TableCellRenderer() {
             private final DefaultTableCellRenderer renderer = new DefaultTableCellRenderer();
 
@@ -48,19 +48,18 @@ public class UserTablePanel extends JPanel {
             }
         });
 
-        // header font
+        // **Set header font**
         JTableHeader header = userTable.getTableHeader();
         header.setFont(new Font("Arial", Font.BOLD, 14));
-
 
         JScrollPane scrollPane = new JScrollPane(userTable);
         add(scrollPane, BorderLayout.CENTER);
 
         JPanel buttonPanel = new JPanel();
         refreshButton = new JButton("Refresh");
-        refreshButton.setPreferredSize(new Dimension(150, 40)); // resize button
+        refreshButton.setPreferredSize(new Dimension(150, 40)); // **Resize button**
         deleteButton = new JButton("Delete Selected User");
-        deleteButton.setPreferredSize(new Dimension(150, 40)); // resize button
+        deleteButton.setPreferredSize(new Dimension(150, 40)); // **Resize button**
         buttonPanel.add(refreshButton);
         buttonPanel.add(deleteButton);
         add(buttonPanel, BorderLayout.SOUTH);
@@ -68,33 +67,35 @@ public class UserTablePanel extends JPanel {
         refreshButton.addActionListener(e -> loadUserData());
         deleteButton.addActionListener(e -> deleteSelectedUser());
 
-        // 初始加载数据
+        // **Initial data load**
         loadUserData();
     }
 
+    // **Load user data from backend API**
     public void loadUserData() {
-    try {
-        URL url = new URL(USERS_API_URL);
-        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
-        conn.setRequestMethod("GET");
-        // 如果需要传递 Cookie，请在此设置
-        // conn.setRequestProperty("Cookie", AdminJPanel.getAuthCookie());
-        int responseCode = conn.getResponseCode();
-        if (responseCode == 200) {
-            String response = readResponse(conn);
-            // 先解析为 JSONObject
-            JSONObject obj = new JSONObject(response);
-            // 再提取 "users" 数组
-            JSONArray jsonArray = obj.getJSONArray("users");
-            tableModel.setData(jsonArray);
-        } else {
-            JOptionPane.showMessageDialog(this, "Failed to load user data, response code: " + responseCode, "Error", JOptionPane.ERROR_MESSAGE);
+        try {
+            URL url = new URL(USERS_API_URL);
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("GET");
+            // **Set Cookie if needed**
+            // conn.setRequestProperty("Cookie", AdminJPanel.getAuthCookie());
+            int responseCode = conn.getResponseCode();
+            if (responseCode == 200) {
+                String response = readResponse(conn);
+                // **First parse as JSONObject**
+                JSONObject obj = new JSONObject(response);
+                // **Then extract "users" array**
+                JSONArray jsonArray = obj.getJSONArray("users");
+                tableModel.setData(jsonArray);
+            } else {
+                JOptionPane.showMessageDialog(this, "Failed to load user data, response code: " + responseCode, "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Error loading user data: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
-    } catch (Exception e) {
-        JOptionPane.showMessageDialog(this, "Error loading user data: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
     }
-}
 
+    // **Delete the selected user**
     private void deleteSelectedUser() {
         int selectedRow = userTable.getSelectedRow();
         if (selectedRow < 0) {
@@ -111,7 +112,7 @@ public class UserTablePanel extends JPanel {
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("DELETE");
             conn.setRequestProperty("Content-Type", "application/json");
-            // 设置 Cookie，如果需要
+            // **Set Cookie if needed**
             String cookie = AdminJPanel.getAuthCookie();
             if (cookie != null && !cookie.isEmpty()) {
                 conn.setRequestProperty("Cookie", cookie);
@@ -128,6 +129,7 @@ public class UserTablePanel extends JPanel {
         }
     }
 
+    // **Read the response from HttpURLConnection (helper method)**
     private String readResponse(HttpURLConnection conn) throws IOException {
         StringBuilder response = new StringBuilder();
         try (BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), "utf-8"))) {

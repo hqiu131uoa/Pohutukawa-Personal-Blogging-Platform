@@ -6,14 +6,15 @@ import org.json.JSONObject;
 
 public class UserTableModel extends AbstractTableModel {
     private JSONArray data = new JSONArray();
-    private String[] columnNames = {"UserID", "Username", "First Name", "Last Name", "Description"," Authored Articles"};
+    private String[] columnNames = {"UserID", "Username", "First Name", "Last Name", "Description", "Authored Articles"};
     
-
+    // **Set data and refresh the table**
     public void setData(JSONArray data) {
         this.data = data;
         fireTableDataChanged();
     }
 
+    // **Get the User ID at a specific row**
     public String getUserIdAt(int rowIndex) {
         JSONObject user = data.getJSONObject(rowIndex);
         return user.optString("id", "");
@@ -48,6 +49,8 @@ public class UserTableModel extends AbstractTableModel {
                 return user.optString("lastName", "");
             case 4:
                 return user.optString("description", "");
+            case 5:
+                return user.optString("article_count", "0");
             default:
                 return "";
         }

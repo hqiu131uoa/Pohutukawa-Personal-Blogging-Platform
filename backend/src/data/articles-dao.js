@@ -1,9 +1,9 @@
-import { getDatabase} from "./database.js";
+import { getDatabase } from "./database.js";
 
 export async function getAllArticle({ search, searchType, author, timeRange, orderBy, limit, offset }) {
   const db = await getDatabase();
   
-  // **使用 LEFT JOIN 计算每篇文章的点赞数，并获取用户头像**
+  // **Use LEFT JOIN to calculate the number of likes for each article and get the user avatar**
   let query = `
     SELECT articles.*, 
            users.avatarUrl,
@@ -15,7 +15,7 @@ export async function getAllArticle({ search, searchType, author, timeRange, ord
   `;
   let params = [];
 
-  // **搜索条件**
+  // **Search criteria**
   if (search) {
     if (searchType === "username") {
       query += " AND user_name LIKE ?";
@@ -25,25 +25,25 @@ export async function getAllArticle({ search, searchType, author, timeRange, ord
     params.push(`%${search}%`);
   }
 
-  // **按作者搜索**
+  // **Search by author**
   if (author) {
     query += " AND user_name = ?";
     params.push(author);
   }
 
-  // **时间范围过滤**
+  // **Time range filter**
   if (timeRange === "week") {
     query += " AND created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)";
   } else if (timeRange === "month") {
     query += " AND created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)";
   }
 
-  // **分组统计每篇文章的点赞数**
+  // **Group by article to count the number of likes**
   query += " GROUP BY articles.id";
 
-  // **排序**
+  // **Ordering**
   if (orderBy === "likes") {
-    query += " ORDER BY like_count DESC"; // 按点赞数降序
+    query += " ORDER BY like_count DESC"; // Order by the number of likes in descending order
   } else if (orderBy === "oldest") {
     query += " ORDER BY created_at ASC";
   } else if (orderBy === "az") {
@@ -51,10 +51,10 @@ export async function getAllArticle({ search, searchType, author, timeRange, ord
   } else if (orderBy === "za") {
     query += " ORDER BY article_title DESC";
   } else {
-    query += " ORDER BY created_at DESC"; // 默认按时间降序
+    query += " ORDER BY created_at DESC"; // Default order by creation time in descending order
   }
 
-  // **分页**
+  // **Pagination**
   query += " LIMIT ? OFFSET ?";
   params.push(parseInt(limit), parseInt(offset));
 
@@ -65,60 +65,61 @@ export async function getAllArticle({ search, searchType, author, timeRange, ord
 }
 
 
-export async function getArticleWithArticleID(ArticleID){
-    const db = await getDatabase();
-    const article = await db.get("SELECT * FROM articles WHERE id = ?", parseInt(ArticleID));
-    return [article];
+export async function getArticleWithArticleID(ArticleID) {
+  const db = await getDatabase();
+  const article = await db.get("SELECT * FROM articles WHERE id = ?", parseInt(ArticleID));
+  return [article];
 }
 
-export async function getArticleFromAuthorID(AuthorID){
-    const db = await getDatabase();
-    const article = await db.all("SELECT * FROM articles WHERE user_id = ?", parseInt(AuthorID));
-    return article;
+export async function getArticleFromAuthorID(AuthorID) {
+  const db = await getDatabase();
+  const article = await db.all("SELECT * FROM articles WHERE user_id = ?", parseInt(AuthorID));
+  return article;
 }
 
-export async function getArticleByDate(dateMin,dateMax) {
-    const db = await getDatabase();
-    const article = await db.all("SELECT * FROM articles WHERE ",);
-    return article;
+export async function getArticleByDate(dateMin, dateMax) {
+  const db = await getDatabase();
+  const article = await db.all("SELECT * FROM articles WHERE ",);
+  return article;
 }
 
-
-export async function createArticle(Article){
-    try {
+export async function createArticle(Article) {
+  try {
     const db = await getDatabase();
     const createArticleRusult = await db.run(
-        "INSERT INTO articles(article_title, created_at, user_name, user_id, content, cover_url) VALUES(?, ?, ?, ?, ?, ?)",
-            Article.article_title, 
-            new Date().toISOString(),
-            Article.user_name,
-            Article.user_id,
-            Article.content,
-            Article.cover_url
-          );
+      "INSERT INTO articles(article_title, created_at, user_name, user_id, content, cover_url) VALUES(?, ?, ?, ?, ?, ?)",
+      Article.article_title,
+      new Date().toISOString(),
+      Article.user_name,
+      Article.user_id,
+      Article.content,
+      Article.cover_url
+    );
 
     return { message: 'Article created successfully', changes: createArticleRusult.changes };
 
-    }catch (error) {
+  } catch (error) {
     console.error('Error in createArticle:', error.message);
     throw error;
-}}
+  }
+}
 
 export async function updateArticleWithNewData(updatedArticle) {
-    const db = await getDatabase();
-    const result = await db.run(
-      `UPDATE articles 
-       SET article_title = ?, content = ?, updated_at = CURRENT_TIMESTAMP 
-       WHERE id = ?`,
-      [updatedArticle.article_title, updatedArticle.content, updatedArticle.id]
-    );
-    return { message: 'Article updated successfully', changes: result.changes };
-  }
+  const db = await getDatabase();
+  const result = await db.run(
+    `UPDATE articles 
+     SET article_title = ?, content = ?, updated_at = CURRENT_TIMESTAMP 
+     WHERE id = ?`,
+    [updatedArticle.article_title, updatedArticle.content, updatedArticle.id]
+  );
+  return { message: 'Article updated successfully', changes: result.changes };
+}
 
 export async function deleteArticleByArticleId(articleId) {
-    const db = await getDatabase();
-    const result = await db.run(
-      `DELETE FROM articles WHERE id = ?`,
-      [articleId]
-    );
-    return { message: 'Article deleted successfully', changes: result.changes };}
+  const db = await getDatabase();
+  const result = await db.run(
+    `DELETE FROM articles WHERE id = ?`,
+    [articleId]
+  );
+  return { message: 'Article deleted successfully', changes: result.changes };
+}
