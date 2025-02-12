@@ -13,16 +13,21 @@ router.get('/me',requiresAuthentication,(req,res) =>{
       } else {
         return res.json({ isLoggedIn: false });
       }});
-
+// **Route to register a new user**
 router.post('/register',upload.single('avatar'), userController.register);
+// **Route to get all users**
 router.get('/', requiresAuthentication, userController.getAllUsersController);
+// **Route to login**
 router.post('/login', userController.login);
+// **Route to logout**
 router.post('/logout', userController.logout);
+// **Route to get user info**
 router.get('/:id', userController.getUserInfo);
+// **Route to update user info**
 router.patch('/:id', requiresAuthentication, userController.updateUser);
-// router.delete('/:id', requiresAuthentication, userController.deleteUser);
+// **Route to delete user account**
 router.delete('/:id', requiresAuthentication, userController.deleteUserAccountController);
-
+// **Route to login as an admin**
 router.post('/admin/login', userController.adminLogin);
 
 

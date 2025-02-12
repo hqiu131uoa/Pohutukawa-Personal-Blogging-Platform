@@ -1,7 +1,8 @@
-import {getUserWithUserID,getUserWithUsername,createUser,updateUserData,deleteUserAccount,getAllUsers} from "../../../data/users-dao.js";
-import {verifyPassword,hashPassword} from "../../../data/password-utils.js";
+import { getUserWithUserID, getUserWithUsername, createUser, updateUserData, deleteUserAccount, getAllUsers } from "../../../data/users-dao.js";
+import { verifyPassword, hashPassword } from "../../../data/password-utils.js";
 import { createUserJWT } from "../../../data/utils/jwt-utils.js";
 
+// **Admin login**
 export const adminLogin = async (req, res) => {
   try {
     const user = await getUserWithUsername(req.body.username);
@@ -9,7 +10,7 @@ export const adminLogin = async (req, res) => {
       return res.status(404).json({ message: `There is no user with the name of ${req.body.username}!` });
     }
     
-    // 额外检查：确保登录用户为管理员
+    // **Additional check: Ensure the user logging in is an admin**
     if (!user.isAdmin) {
       return res.status(403).json({ message: "Not authorized: Admin only." });
     }
@@ -36,6 +37,7 @@ export const adminLogin = async (req, res) => {
   }
 };
 
+// **Get all users**
 export const getAllUsersController = async (req, res) => {
   try {
     const users = await getAllUsers();
@@ -46,8 +48,7 @@ export const getAllUsersController = async (req, res) => {
   }
 };
 
-
-
+// **Check if a username is available**
 export const checkName = async (req, res) => {
   try {
       console.log("Received username check request for:", req.query.username);
@@ -63,7 +64,7 @@ export const checkName = async (req, res) => {
           console.log("Username is available.");
       }
       
-      // 设置禁止缓存，确保响应不被缓存
+      // **Set no-cache headers to ensure the response is not cached**
       res.set('Cache-Control', 'no-store');
       console.log("Sending response:", result);
       return res.json(result);
@@ -73,10 +74,8 @@ export const checkName = async (req, res) => {
   }
 };
 
-
-
-
-export const register = async(req,res) =>{
+// **Register a new user**
+export const register = async (req, res) => {
     console.log("Received file:", req.file || "No file uploaded"); 
     console.log("Received body:", req.body); 
     try {
@@ -92,100 +91,88 @@ export const register = async(req,res) =>{
         } else {
             avatarUrl = req.body.avatarUrl || `${SERVER_URL}/images/uploads/icon-default.png`;
         }
-       
-    
+
         const userData = {
-          ...req.body,avatarUrl
+          ...req.body, avatarUrl
         }
         console.log("Final avatarUrl:", avatarUrl); 
         const response = await createUser(userData);    
 
-        return res.json({message: `Congragulations, successfully create the account! User id is${response.lastID}.`})
-        } catch (error) {
+        return res.json({ message: `Congratulations, successfully created the account! User id is ${response.lastID}.` });
+    } catch (error) {
         console.error(error);
-    return res.status(500).json({ message: 'Registration failed' });
-  }
+        return res.status(500).json({ message: 'Registration failed' });
+    }
 };
 
-export const login = async(req,res) =>{
-    try{
+// **User login**
+export const login = async (req, res) => {
+    try {
     const user = await getUserWithUsername(req.body.username);
-    if (!user){
-        return res.status(404).json({ message: `There is no user with the name of${req.body.username}!` })
+    if (!user) {
+        return res.status(404).json({ message: `There is no user with the name of ${req.body.username}!` })
     }
     const userId = user.id; 
-    const result =await verifyPassword(user.passwordHash,req.body.password);
+    const result = await verifyPassword(user.passwordHash, req.body.password);
 
-    if(result){
+    if (result) {
         return res.cookie(
             'authToken',
             createUserJWT(userId),
-            {expires: new Date(Date.now() +  24 * 60 * 60 * 1000),
+            {
+              expires: new Date(Date.now() +  24 * 60 * 60 * 1000),
               path: "/",
-              httpOnly:true}).json({userId});
-
-    }else {
-        return res.status(404).json({ message: "The password is invalid!" })
-
+              httpOnly: true
+            }
+        ).json({ userId });
+    } else {
+        return res.status(404).json({ message: "The password is invalid!" });
     }
 
-    }catch (err) {
+    } catch (err) {
         console.error("Login errors:", err);
         return res.status(500).json({ message: "internal server error" });
     }
-    
-
 };
 
-export const logout = (req,res) =>{
+// **User logout**
+export const logout = (req, res) => {
     console.log("Logout route hit");
-    return res.cookie('authToken','',{expires:new Date(0)}).status(200).json({ message: "Logout successful" });
-
+    return res.cookie('authToken', '', { expires: new Date(0) }).status(200).json({ message: "Logout successful" });
 };
 
-export const getUserInfo = async (req,res) =>{
-    if(!req.params.id){
-        return res.json({ message: "User for this id doesn't exeit!"}) }
-    else{
+// **Get user information by ID**
+export const getUserInfo = async (req, res) => {
+    if (!req.params.id) {
+        return res.json({ message: "User for this id doesn't exist!" });
+    } else {
         const user = await getUserWithUserID(req.params.id);
         return res.json(user);
-
     }
 }
 
-// export const handleCookieObject = async (req,res) =>{
-//     return res.json(req.user);
-
-// }
-
-
-export const updateUser = async(req,res) =>{
+// **Update user information**
+export const updateUser = async (req, res) => {
     const user = req.user;
-    console.log("user is :",user);
+    console.log("User is:", user);
     const updatedUser = req.body;
     
-    const request_id =parseInt(req.params.id);
-    const data ={...updatedUser,id:request_id};
-    console.log("usersuer",data);
-    if(!user){
-        return res.json({ message: "User for this id doesn't exeit!"})
-    }
-    else if (req.user.id !== request_id) {
+    const request_id = parseInt(req.params.id);
+    const data = { ...updatedUser, id: request_id };
+    console.log("Updated user data:", data);
+    if (!user) {
+        return res.json({ message: "User for this id doesn't exist!" });
+    } else if (req.user.id !== request_id) {
         return res.status(403).json({ message: 'Forbidden!' });
-      }
-    else{
+    } else {
         const response = updateUserData(data);
-        return res.json({message: `Congragulations, successfully update the information!`})
-
+        return res.json({ message: `Congratulations, successfully updated the information!` });
     }
-
-
 };
 
-// 确保路径正确
-
+// **Delete user account**
 export const deleteUserAccountController = async (req, res) => {
-  // 从认证中间件获取 token 验证通过的用户信息
+  // **Get authenticated user info from the authentication middleware**
   const user = req.user;
   const request_id = parseInt(req.params.id);
 
@@ -193,13 +180,12 @@ export const deleteUserAccountController = async (req, res) => {
     return res.status(401).json({ message: "User not authenticated." });
   }
   
-  // 如果当前用户不是管理员，则确保只能删除自己的账户；
-  // 如果是管理员，则允许删除任意用户（绕过 id 检查）。
+  // **Non-admin users can only delete their own accounts; Admins can delete any user**
   if (!user.isAdmin && user.id !== request_id) {
     return res.status(403).json({ message: 'Forbidden! You cannot delete another user.' });
   }
 
-  // 非管理员必须提供密码进行验证，管理员则绕过密码验证
+  // **Non-admins must provide password verification; Admins bypass password verification**
   if (!user.isAdmin) {
     const { password } = req.body;
     if (!password) {
@@ -207,7 +193,7 @@ export const deleteUserAccountController = async (req, res) => {
     }
 
     try {
-      // 使用 argon2 验证密码（注意：user.password 应为数据库中存储的哈希）
+      // **Verify the password using argon2 (note: user.password should be the hashed password stored in the database)**
       const isValid = await verifyPassword(user.password, password);
       if (!isValid) {
         return res.status(403).json({ message: "Password is incorrect." });
@@ -219,7 +205,7 @@ export const deleteUserAccountController = async (req, res) => {
   }
 
   try {
-    // 密码验证通过或管理员绕过验证后，调用 DAO 方法删除用户记录
+    // **After password verification or admin bypass, delete the user record using the DAO method**
     await deleteUserAccount(request_id);
     return res.json({ message: "Account deleted successfully." });
   } catch (error) {
@@ -227,5 +213,3 @@ export const deleteUserAccountController = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
-
-

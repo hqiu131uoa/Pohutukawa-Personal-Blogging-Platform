@@ -1,7 +1,7 @@
 // likesDao.js
-import { getDatabase} from "./database.js";
+import { getDatabase } from "./database.js";
 
-// 新增文章点赞（comment_id 为空）
+// **Create a new article like (comment_id is null)**
 export async function createArticleLike(user_id, article_id) {
   const db = await getDatabase();
   const query = `
@@ -10,13 +10,13 @@ export async function createArticleLike(user_id, article_id) {
   `;
   try {
     const result = await db.run(query, [user_id, article_id]);
-    return result.lastID; // 返回新插入的记录 ID
+    return result.lastID; // Return the ID of the newly inserted record
   } catch (error) {
     throw error;
   }
 }
 
-// 新增评论点赞（article_id 为空）
+// **Create a new comment like (article_id is null)**
 export async function createCommentLike(user_id, comment_id) {
   const db = await getDatabase();
   const query = `
@@ -31,7 +31,7 @@ export async function createCommentLike(user_id, comment_id) {
   }
 }
 
-// 取消文章点赞
+// **Remove article like**
 export async function removeArticleLike(user_id, article_id) {
   const db = await getDatabase();
   const query = `
@@ -40,13 +40,13 @@ export async function removeArticleLike(user_id, article_id) {
   `;
   try {
     const result = await db.run(query, [user_id, article_id]);
-    return result.changes; // 返回删除的行数
+    return result.changes; // Return the number of deleted rows
   } catch (error) {
     throw error;
   }
 }
 
-// 取消评论点赞
+// **Remove comment like**
 export async function removeCommentLike(user_id, comment_id) {
   const db = await getDatabase();
   const query = `
@@ -61,7 +61,7 @@ export async function removeCommentLike(user_id, comment_id) {
   }
 }
 
-// 统计文章点赞数
+// **Count the number of likes for an article**
 export async function countLikesForArticle(article_id) {
   const db = await getDatabase();
   const query = `
@@ -77,7 +77,7 @@ export async function countLikesForArticle(article_id) {
   }
 }
 
-// 统计评论点赞数
+// **Count the number of likes for a comment**
 export async function countLikesForComment(comment_id) {
   const db = await getDatabase();
   const query = `
@@ -93,40 +93,40 @@ export async function countLikesForComment(comment_id) {
   }
 }
 
-
+// **Check if a comment is liked by the user**
 export async function checkIfCommentLiked(userId, comment_id) {
-    const db = await getDatabase();
-    const query = `
-      SELECT id
-      FROM likes
-      WHERE user_id = ? 
-        AND comment_id = ?
-        AND article_id IS NULL
-      LIMIT 1;
-    `;
-    try {
-      const row = await db.get(query, [userId, comment_id]);
-      return !!row; // 如果查询到记录，则返回 true，否则返回 false
-    } catch (error) {
-      throw error;
-    }
+  const db = await getDatabase();
+  const query = `
+    SELECT id
+    FROM likes
+    WHERE user_id = ? 
+      AND comment_id = ?
+      AND article_id IS NULL
+    LIMIT 1;
+  `;
+  try {
+    const row = await db.get(query, [userId, comment_id]);
+    return !!row; // If a record is found, return true, otherwise return false
+  } catch (error) {
+    throw error;
   }
+}
 
-
-  export async function checkIfArticleLiked(userId, article_id) {
-    const db = await getDatabase();
-    const query = `
-      SELECT id
-      FROM likes
-      WHERE user_id = ? 
-        AND article_id = ?
-        AND comment_id IS NULL
-      LIMIT 1;
-    `;
-    try {
-      const row = await db.get(query, [userId, article_id]);
-      return !!row; // 如果查询到记录，则返回 true，否则返回 false
-    } catch (error) {
-      throw error;
-    }
+// **Check if an article is liked by the user**
+export async function checkIfArticleLiked(userId, article_id) {
+  const db = await getDatabase();
+  const query = `
+    SELECT id
+    FROM likes
+    WHERE user_id = ? 
+      AND article_id = ?
+      AND comment_id IS NULL
+    LIMIT 1;
+  `;
+  try {
+    const row = await db.get(query, [userId, article_id]);
+    return !!row; // If a record is found, return true, otherwise return false
+  } catch (error) {
+    throw error;
   }
+}
