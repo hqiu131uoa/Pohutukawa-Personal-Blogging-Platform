@@ -33,9 +33,8 @@
   <title>Log in</title>
 </svelte:head>
 <h1>Login Page</h1>
-<p>This is where users will log in.</p>
 
-<form on:submit|preventDefault={handleSubmit}>
+<!-- <form on:submit|preventDefault={handleSubmit}>
     <label for="username">Username:</label>
     <input type="text" name="username" bind:value={username} required />
     <label for="password">Password:</label>
@@ -44,9 +43,9 @@
     {#if error}
       <span class="error">Could not log in with those credentials, please try again.</span>
     {/if}
-  </form>
+  </form> -->
   
-  <style>
+  <!-- <style>
     form {
       margin: auto;
       max-width: 500px;
@@ -69,6 +68,54 @@
       padding: 5px;
       text-align: center;
     }
-  </style>
+  </style> -->
+
+
+  
   
 
+  <form on:submit|preventDefault={handleSubmit}>
+    <label for="username">Username:</label>
+    <input type="text" name="username" bind:value={username} required />
+    <label for="password">Password:</label>
+    <input type="password" name="password" bind:value={password} required />
+    <div class="flex-column">
+
+    <button type="submit">Login</button>
+  </div>
+    {#if error}
+      <span class="error">Could not log in with those credentials, please try again.</span>
+    {/if}
+  </form>
+
+  <style>
+    form {
+      margin: auto;
+      max-width: 300px;
+      border: 1px dashed green;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+    }
+  
+    button {
+  
+      grid-column: 1 / 3; 
+    }
+
+    .flex-column {
+    display: flex;             
+    justify-content: center;    
+} 
+
+    .error {
+      grid-column: 1 / 3;
+      font-weight: bold;
+      color: darkred;
+      background-color: lightcoral;
+      padding: 5px;
+      text-align: center;
+    }
+  </style>
+  

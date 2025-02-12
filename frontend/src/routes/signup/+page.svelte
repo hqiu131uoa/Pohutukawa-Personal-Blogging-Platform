@@ -165,7 +165,7 @@
 </svelte:head>
 
 <h1>Sign up</h1>
-<div>
+<div class ="contents">
   <form>
     <label for="input-firstname">First Name:</label>
     <input
@@ -275,6 +275,7 @@
 <style>
   div {
     display: flex;
+    
   }
 
   form {
@@ -314,4 +315,14 @@
   button {
     grid-column: 1 / 3;
   }
+  .contents{
+    display: flex;
+    flex-direction: column;  
+    justify-content: center;
+    align-items: center;  
+
+    text-align: center; 
+  }
+  
+  
 </style>

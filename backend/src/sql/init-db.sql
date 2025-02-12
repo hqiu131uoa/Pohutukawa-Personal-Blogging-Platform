@@ -31,7 +31,7 @@ CREATE TABLE articles (
     user_id integer NOT NULL,
     content TEXT,  -- add the content (HTML format)
     cover_url TEXT DEFAULT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id)
+    FOREIGN KEY (user_id) REFERENCES users(id) 
 );
 
 -- Create comments table (Fixed `article_id` type)
@@ -49,14 +49,6 @@ CREATE TABLE comments (
 
 
 
--- Create likes table
--- CREATE TABLE likes (
---     user_id integer,
---     article_id integer,
---     PRIMARY KEY (user_id, article_id),
---     FOREIGN KEY (article_id) REFERENCES articles(id),
---     FOREIGN KEY (user_id) REFERENCES users(id)
--- );
 
 CREATE TABLE likes (
     id integer NOT NULL PRIMARY KEY, 

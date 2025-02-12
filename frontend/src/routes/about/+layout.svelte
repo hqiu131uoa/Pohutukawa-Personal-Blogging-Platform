@@ -28,7 +28,7 @@
 
 <style>
   .navbar {
-    background-color: rgb(191, 189, 180);
+    background-color:#F0F0F0;
     padding-left: 20px;
     padding-right: 20px;
     box-shadow: 0 5px 3px lightgray;
