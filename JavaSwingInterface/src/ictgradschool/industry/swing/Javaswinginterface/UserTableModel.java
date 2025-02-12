@@ -48,6 +48,8 @@ public class UserTableModel extends AbstractTableModel {
                 return user.optString("lastName", "");
             case 4:
                 return user.optString("description", "");
+            case 5:
+                return user.optString("article_count", "0");
             default:
                 return "";
         }
