@@ -101,7 +101,7 @@ function toggleAvatarSelector() {
     errorMessage = ""; // Reset error message
     successMessage = "";
 
-    const isPasswordValid = passwordV.length >= 6;
+    const isPasswordValid = passwordV.length >= 5;
     const isRepeatedPasswordValid = passwordsMatchV && repeatedPasswordV.length > 0;
 
     if (isPasswordValid && isRepeatedPasswordValid) {
@@ -253,8 +253,8 @@ function toggleAvatarSelector() {
       autocomplete="new-password"
       bind:value={passwordV}
     />
-    {#if passwordV.length <= 5 && passwordV.length > 0}
-      <span class="errorMessage">Your password must be at least six characters long</span>
+    {#if passwordV.length <= 4 && passwordV.length > 0}
+      <span class="errorMessage">Your password must be at least 5 characters long</span>
     {/if}
     <label for="repeat-password">Repeat password:</label>
     <input
