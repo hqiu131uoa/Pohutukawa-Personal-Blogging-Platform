@@ -103,7 +103,12 @@
       }
       fetchAndUpdate();
       await tick();
-      setTimeout(() => goto("/about/myArticles", { replaceState: true }), 2000);
+      goto("/about/myArticles", { replaceState: true });
+      setTimeout(() =>{
+        goto("/about/myArticles", { replaceState: true });
+        window.location.reload();
+      } , 2000);
+      
     } catch (error) {
       console.error("Error updating article:", error);
     }
