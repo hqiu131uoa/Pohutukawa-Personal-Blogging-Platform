@@ -10,6 +10,7 @@
     `${AVATAR_URL}/icon-default.png`,
     `${AVATAR_URL}/icon-linkedin.png`,
     `${AVATAR_URL}/icon-tiktok.png`,
+    `${AVATAR_URL}/icon-youtube.png`,
   ];
   
   // Initialize selected avatar and custom avatar variable
@@ -59,6 +60,7 @@
         alt="Upload Avatar"
         class="avatar"
       />
+      <span class="noti">Upload your own</span>
     </label>
   </div>
   
@@ -109,5 +111,8 @@
     margin-top: 10px;
     font-size: 14px;
     color: #666;
+  }
+  .noti {
+    font-size: 13px;
   }
 </style>

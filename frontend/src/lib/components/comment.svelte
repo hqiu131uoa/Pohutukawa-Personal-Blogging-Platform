@@ -72,7 +72,8 @@
                 dispatch("delete", { id });
                 await fetchReplies(); 
                 await tick();  
-                console.log("d12323",replies);
+                // console.log("d12323",replies);
+                window.location.reload();
             }
         } catch (error) {
             console.error("Error deleting comment:", error);
