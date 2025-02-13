@@ -17,7 +17,7 @@ CREATE TABLE users (
     dob DATE,
     description varchar(500),
     avatarUrl TEXT,
-    subscribed_id JSON DEFAULT '[]',  -- 新增的订阅用户ID字段，默认存储空数组
+    subscribed_id JSON DEFAULT '[]',  
     isAdmin BOOLEAN DEFAULT 0,
     createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
