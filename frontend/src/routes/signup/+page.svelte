@@ -4,6 +4,7 @@
   // import { debounce } from "lodash";
   import { goto } from "$app/navigation";
   import AvatarSelector from "../../lib/components/AvatarSelector.svelte";
+  import { AVATAR_URL } from "$lib/js/api-urls.js";
 
   import pkg from "lodash";
   const { debounce } = pkg;
@@ -28,6 +29,12 @@
 
   let errorMessage = "";
   let successMessage = "";
+  let showAvatarSelector = false; 
+
+function toggleAvatarSelector() {
+  showAvatarSelector = !showAvatarSelector;
+}
+  
 
   $: passwordsMatchV = passwordV === repeatedPasswordV;
 
@@ -264,7 +271,22 @@
       <span class="errorMessage">Passwords must match!</span>
     {/if}
 
-    <AvatarSelector on:avatarSelected={handleAvatarSelected} />
+    <label for="placeholder"></label>
+    <!-- 使用一个按钮来切换 AvatarSelector 的显示 -->
+    <button type="button" on:click={toggleAvatarSelector}>
+      {#if showAvatarSelector}
+        Hide avatar selector
+      {:else}
+      <img
+      class="avatar-button"
+      src={ avatar ? avatar : `${AVATAR_URL}/icon-default.png` }
+      alt="avatar">select your avator here: 
+      {/if}
+    </button>
+    {#if showAvatarSelector}
+      <AvatarSelector on:avatarSelected={handleAvatarSelected} />
+    {/if}
+
 
     <button on:click={handleSubmit}>Submit</button>
     <span class="errorMessage">{errorMessage}</span>
@@ -291,6 +313,14 @@
 
   input {
     grid-column: 2 / 3;
+  }
+
+  .avatar-button{
+    width:25px;
+    margin-right: 30px;
+    border-radius: 50%;  /* 使图片变成圆形 */
+    object-fit: cover; 
+  
   }
 
   .errorMessage {
