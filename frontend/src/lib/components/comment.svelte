@@ -5,25 +5,11 @@
     import { tick } from "svelte";
     import { createEventDispatcher} from "svelte";
     import Likes from '$lib/components/Likes.svelte';
-    
-
-
-
-    
- 
-
     import { current_user } from "$lib/js/stores.js";
-
-
-
 
     export let comment;
     export let articleId;
-
     export let level = 0;  
-    // export let userId;  // making an assumption that this is what i pass down
-
-    // let likes = 0;
 
 
 
@@ -33,9 +19,6 @@
     let replies = [];  
     const dispatch = createEventDispatcher();
 
-
-
-    // onMount(fetchReplies);
 
     async function fetchReplies() {
         try {
@@ -103,19 +86,7 @@
         }
     }
 
-    // onMount(async () => {
-    //     likes = await fetchLikes(comment.id);
-    // });
 
-    // function handleLike() {
-    //     likeComment(comment.id, userId);
-    //     likes += 1;
-    // }
-
-    // function handleUnlike() {
-    //     unlikeComment(comment.id, userId);
-    //     likes = Math.max(0, likes - 1);
-    // }
 
 </script>
 
@@ -135,10 +106,6 @@
     <Likes type="comment" objectId={comment.id} />
 
 
-    <!-- <div class="likes">
-        <button on:click={handleLike}> Like ({likes})</button>
-        <button on:click={handleUnlike}> Unlike</button>
-    </div> -->
 
     {#if isReplying}
         <textarea bind:value={replyContent} placeholder="Write a reply..."></textarea>

@@ -5,10 +5,11 @@
   import { page } from "$app/stores";
   import { current_user } from "$lib/js/stores.js";
   import { isLogged } from "$lib/js/stores.js";
+  import { goto } from "$app/navigation";
 
-  // 获取当前 URL 路径
+
   $: path = $page.url.pathname;
-  // 从传入的数据中获取用户信息和登录状态
+
   export let data;
   $: user = data.user;
   $: isLoggedIn = data.isLoggedIn;
@@ -19,25 +20,26 @@
     $current_user = user;
   }
 
+// Handle user logout: call API, refresh state, and redirect to home
   async function handleLogout() {
     const response = await fetch(`${USER_URL}/logout`, {
       method: "POST",
       credentials: "include"
     });
     await invalidateAll();
+    setTimeout(() => goto("/", { replaceState: true }), 500);
   }
 </script>
 
 <svelte:head>
   <title>Home</title>
-  <!-- 引入 Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Merriweather:wght@300&display=swap" rel="stylesheet">
 </svelte:head>
 
+<!-- Navigation bar: Conditionally render links based on login status -->
 <nav>
   <ul class="navbar">
     <div class="navLeft">
-      <!-- 将 Home 改为 "pohutukawa"，并添加 .brand 类 -->
       <li><a href="/" class:active={path === "/"} class="brand">pohutukawa</a></li>
       <li><a href="/articles" class:active={path === "/articles"}>Articles</a></li>
     </div>
@@ -68,7 +70,7 @@
 
 <style>
   .navbar {
-    background-color: black; /* 背景设为黑色 */
+    background-color: black; 
     padding-left: 20px;
     padding-right: 20px;
     box-shadow: 0 5px 3px lightgray;
@@ -78,10 +80,10 @@
     margin: 0;
     padding: 0;
     gap: 10px;
-    color: white; /* 整体字体颜色设为白色 */
+    color: white; 
   }
 
-  /* 左侧和右侧分组 */
+  
   .navLeft,
   .navRight {
     display: flex;
@@ -98,7 +100,7 @@
     background-color: rgba(255, 255, 255, 0.2);
   }
 
-  /* 强制覆盖链接的样式 */
+  
   .navbar a {
     color: white !important;
     text-decoration: none;
@@ -110,7 +112,7 @@
     color: white !important;
   }
 
-  /* 自定义 .brand 样式：使用 Playfair Display 字体、较大字号、特殊字距等 */
+  
   .brand {
     font-family: 'Playfair Display', serif;
     font-size: 1.8rem;

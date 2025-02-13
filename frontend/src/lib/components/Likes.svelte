@@ -2,23 +2,26 @@
   import { onMount } from 'svelte';
   import { LIKE_URL } from "$lib/js/api-urls.js";
 
-  export let type;      // "article" 或 "comment"
-  export let objectId;  // 文章或评论的 ID
-  export let initialLikes = 0; // 初始点赞数
+  // Props: type (either "article" or "comment"), object ID, and initial like count
+  export let type;
+  export let objectId;
+  export let initialLikes = 0;
 
+  // Local state variables
   let likes = initialLikes;
   let error = '';
   let loading = false;
   let hasLiked = false;
 
-  // 监听 objectId 变化时重新获取点赞数据
+  // Fetch like count and user's like status when objectId changes
   $: if (objectId) {
-    likes = 0;       // 先重置点赞数，避免残留
-    hasLiked = false; // 先重置点赞状态
+    likes = 0;       
+    hasLiked = false;
     fetchLikes();
     checkIfLiked();
   }
 
+  // Fetch total like count for the given object (article or comment)
   async function fetchLikes() {
     try {
       let res;
@@ -38,6 +41,7 @@
     }
   }
 
+  // Check if the current user has already liked this object
   async function checkIfLiked() {
     try {
       let res;
@@ -60,6 +64,7 @@
     }
   }
 
+  // Handle like action
   async function handleLike() {
     if (hasLiked) return;
     try {
@@ -94,6 +99,7 @@
     }
   }
 
+  // Handle unlike action
   async function handleUnlike() {
     if (!hasLiked) return;
     try {
@@ -143,40 +149,46 @@
   {/if}
 </div>
   
-  <style>
-    .likes-component {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    p {
-      margin: 0;
-      font-size: 1rem;
-    }
-    .like-button {
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      padding: 0;
-      /* 保持与文字相近的尺寸 */
-      font-size: 1.5rem;
-    }
-    .like-button:disabled {
-      cursor: not-allowed;
-    }
-    /* 默认显示空心心形 */
-    .heart {
-      font-size: 1.5rem;
-      color: #aaa;
-      transition: color 0.2s ease;
-    }
-    /* 已点赞时显示红心 */
-    .heart.liked {
-      color: red;
-    }
-    .error {
-      color: red;
-      font-size: 0.9rem;
-      margin-top: 5px;
-    }
-  </style>
+<style>
+  .likes-component {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .like-button {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    /* Keep size consistent with surrounding text */
+    font-size: 1.5rem;
+  }
+
+  .like-button:disabled {
+    cursor: not-allowed;
+  }
+
+  /* Default empty heart */
+  .heart {
+    font-size: 1.5rem;
+    color: #aaa;
+    transition: color 0.2s ease;
+  }
+
+  /* Filled heart when liked */
+  .heart.liked {
+    color: red;
+  }
+
+  .error {
+    color: red;
+    font-size: 0.9rem;
+    margin-top: 5px;
+  }
+</style>

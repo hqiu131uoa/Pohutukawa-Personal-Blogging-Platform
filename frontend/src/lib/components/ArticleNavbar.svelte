@@ -5,11 +5,13 @@
 
   const dispatch = createEventDispatcher();
 
+  // Received articles array and expanded mode flag.
+  // expanded: true → full mode (no specific article selected, shows longer snippet)
+  // expanded: false → detail mode (article selected, shows shorter snippet)
   export let articles = [];
-  // expanded 为 true 时：未选中具体文章，显示较长简介（full 模式）
-  // expanded 为 false 时：选中具体文章后，显示较短简介（detail 模式）
   export let expanded = false;
 
+  // Dispatch event when an article is selected
   function onArticleSelected(article) {
     dispatch("ArticleSelected", article);
     console.log(article);
@@ -17,6 +19,7 @@
 
   let isLoading = true;
 
+  // Fetch the latest articles (limit 5, sorted by newest)
   const fetchLatestArticles = async () => {
     try {
       const response = await fetch(`${ARTICLE_URL}?limit=5&orderBy=newest`);
@@ -33,6 +36,7 @@
     }
   };
 
+  // Fetch articles when the component mounts
   onMount(() => {
     fetchLatestArticles();
   });
@@ -46,35 +50,36 @@
   {:else if articles && articles.length > 0}
     <div class="article-list">
       {#each articles as article (article.id)}
-        <!-- 根据 expanded 属性设置不同的 grid 布局：
-             grid-full（expanded 为 true，图片跨 3 行，较长简介）
-             grid-detail（expanded 为 false，图片跨 2 行，较短简介） -->
+        <!-- Set grid layout based on the 'expanded' prop:
+             'grid-full' (expanded=true): image spans 3 rows, longer snippet
+             'grid-detail' (expanded=false): image spans 2 rows, shorter snippet -->
         <button 
           class="article-item {expanded ? 'grid-full' : 'grid-detail'}" 
           class:no-cover={!article.cover_url} 
           on:click={() => onArticleSelected(article)}
         >
-          <!-- 第一行：文章标题 -->
+          <!-- Row 1: Article Title -->
           <h3 class="article-title">{article.article_title}</h3>
           
-          <!-- 第二行：作者头像、用户名、点赞 -->
+          <!-- Row 2: Author avatar, username, likes -->
           <img
             class="author-avatar"
             src={article.avatarUrl || "/default-avatar.png"}
             alt="Avatar"
           />
           <span class="author-name">{article.user_name}</span>
-          <span class="article-likes">{article.like_count}  <span class="heart liked">♥</span></span>
+          <span class="article-likes">
+            {article.like_count} <span class="heart liked">♥</span>
+          </span>
           
-          <!-- 第三行：文章简介 -->
-          <!-- ADJUSTMENT: 根据 expanded 属性显示不同的字符数
-               当 expanded 为 true（未选中，full 模式）时显示 150 字，
-               当 expanded 为 false（选中，detail 模式）时显示 80 字 -->
+          <!-- Row 3: Article snippet -->
+          <!-- Display different snippet lengths based on 'expanded':
+               150 characters in full mode; 50 characters in detail mode -->
           <p class="article-snippet">
             {article.content.replace(/<[^>]*>/g, "").slice(0, expanded ? 150 : 50)}...
           </p>
           
-          <!-- 图片区域：仅当存在封面图片时显示 -->
+          <!-- Cover image: displayed only if exists -->
           {#if article.cover_url}
             <img class="article-cover" src={article.cover_url} alt="Cover" />
           {/if}
@@ -101,7 +106,7 @@
     flex-direction: column;
   }
   
-  /* 固定高度，确保每个文章项在屏幕上占据相同面积 */
+  /* Fixed height to ensure each article item occupies the same area */
   .article-item {
     display: grid;
     gap: 5px;
@@ -112,15 +117,15 @@
     border: none;
     border-bottom: 1px solid rgba(0, 0, 0, 0.1);
     padding: 10px;
-    height: 200px; /* 固定高度，可根据实际需求调整 */
+    height: 200px; /* Adjust as needed */
   }
   
   .article-item:hover {
     background: #f9f9f9;
   }
   
-  /* --- Full 模式（未选中文章） ---
-       图片区域跨越 3 行，文章简介显示较长（expanded 为 true） */
+  /* --- Full mode (expanded=true) ---
+       Grid layout: image spans 3 rows, longer snippet */
   .article-item.grid-full {
     grid-template-areas:
       "title  title  title  image"
@@ -130,8 +135,8 @@
     grid-template-rows: 1fr 1fr 1fr;
   }
   
-  /* --- Detail 模式（选中文章） ---
-       图片区域仅出现在前两行，第三行无图片，文章简介较短（expanded 为 false） */
+  /* --- Detail mode (expanded=false) ---
+       Grid layout: image in the second row only, shorter snippet */
   .article-item.grid-detail {
     grid-template-areas:
       "title  title  title  title"
@@ -141,18 +146,17 @@
     grid-template-rows: 2fr 1fr 4fr;
   }
   
-  /* 当文章没有封面图片时，移除 image 区域 */
+  /* When no cover image exists, remove the image area */
   .article-item.no-cover.grid-full,
   .article-item.no-cover.grid-detail {
     grid-template-areas:
       "title  title  title  ."
-      
       "snippet snippet snippet ."
       "avatar username likes .";
     grid-template-columns: 3fr 3fr 3fr 4fr;
   }
   
-  /* 各区域样式 */
+  /* Styling for individual areas */
   .article-title {
     grid-area: title;
     font-size: 18px;
@@ -194,18 +198,17 @@
     text-overflow: ellipsis;
   }
   
-  /* 图片区域样式，保证图片保持合适比例显示 */
+  /* Cover image styling: maintain proper aspect ratio */
   .article-cover {
     grid-area: image;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    /* 保持 3:4 的比例（如果需要 1:1 可调整为 1/1） */
-    aspect-ratio: 3/ 4;
+    /* Maintain a 3:4 aspect ratio; adjust if needed */
+    aspect-ratio: 3 / 4;
   }
 
-
   .heart.liked {
-      color: red;
-    }
+    color: red;
+  }
 </style>

@@ -1,7 +1,8 @@
 <script>
   import { createEventDispatcher } from "svelte";
   
-  // 默认 sortOption 为 "newest"，默认 searchType 为 "title"
+  // Default sortOption is "newest" and default searchType is "title"
+  // (Remove the Chinese comment below)
   export let sortOption = "newest";
   export let searchType = "title";
   export let onSearch = () => {};
@@ -13,20 +14,24 @@
   
   const dispatch = createEventDispatcher();
   
+  // Trigger the onSearch callback with the updated query value
   function handleSearch(event) {
     onSearch(event.target.value);
   }
   
+  // Trigger the onSortChange callback with the updated sort option
   function handleSort(event) {
     onSortChange(event.target.value);
   }
   
+  // Toggle the visibility of search and sort options
   function toggleOptions() {
     showOptions = !showOptions;
   }
   
+  // Dispatch an event to update articles with search, sort, and searchType, then call onConfirm
+  // (Replace the Chinese comment below)
   function confirmSearch() {
-    // 将 search、sort 和 searchType 通过事件传递给父组件
     dispatch("updateArticles", { search: searchQuery, sort: sortOption, searchType });
     onConfirm();
   }
@@ -45,7 +50,7 @@
         class="search-input"
       />
       
-      <!-- 新增搜索模式选择控件 -->
+      <!-- Additional control for selecting search mode -->
       <select bind:value={searchType} class="search-type-select">
         <option value="title">Search by Title</option>
         <option value="username">Search by Username</option>
@@ -120,6 +125,6 @@
   }
 
   .confirm-button:hover {
-    background-color:rgba(0, 0, 0, 0.8);
+    background-color: rgba(0, 0, 0, 0.8);
   }
 </style>

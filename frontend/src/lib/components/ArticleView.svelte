@@ -1,8 +1,11 @@
 <script>
+  // Receive the article object from the parent component
   export let article = null;
+  // Derive articleId if article exists
   $: articleId = article && article.id ? Number(article.id) : null;
   console.log("ArticleView - Article Data:", article);
   console.log("ArticleView - Article ID:", articleId);
+  
   import CommentStructure from "./commentStructure.svelte";
   let parentId = null;
   import Likes from '$lib/components/Likes.svelte';
@@ -19,6 +22,7 @@
     <div class="content">{@html article.content}</div>
 
     {#if articleId !== null}
+      <!-- Render Likes and Comments components if articleId is available -->
       <Likes type="article" objectId={articleId} />
       <CommentStructure bind:articleId={articleId} parentId={parentId}/>
     {/if}
@@ -32,7 +36,7 @@
     padding: 20px;
     background: #f4f4f4;
     border-radius: 8px;
-    border: 1px solid #ddd; /* 使用细线边框替换阴影 */
+    border: 1px solid #ddd; 
     text-align: left;
   }
   
@@ -51,5 +55,5 @@
     line-height: 1.6;
     text-align: left;
   }
-
+  
 </style>

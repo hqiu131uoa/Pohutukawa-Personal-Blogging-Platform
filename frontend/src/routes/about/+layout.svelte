@@ -49,15 +49,14 @@
   }
   
   .navbar li:hover {
-    background-color: rgba(0, 0, 0, 0.05);  /* 轻微悬停效果 */
+    background-color: rgba(0, 0, 0, 0.05);  
   }
   
   .navbar a {
     text-decoration: none;
-    color: inherit;   /* 继承父元素颜色 */
+    color: inherit;  
   }
   
-  /* 当前激活的链接，可加粗并在下方显示一条黑色细线 */
   .navbar a.active {
     font-weight: bold;
     border-bottom: 2px solid #000;
