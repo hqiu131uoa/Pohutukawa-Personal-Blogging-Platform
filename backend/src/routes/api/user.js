@@ -33,6 +33,9 @@ router.delete('/:id', requiresAuthentication, userController.deleteUserAccountCo
 // **Route to login as an admin**
 router.post('/admin/login', userController.adminLogin);
 
+router.patch('/:id/subscribe',requiresAuthentication, userController.addSubscriptionController);
+router.patch('/:id/unsubscribe',requiresAuthentication, userController.removeSubscriptionController);
+
 
 
 
