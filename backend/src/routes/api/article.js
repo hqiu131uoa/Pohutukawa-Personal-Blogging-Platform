@@ -11,6 +11,9 @@ router.get('/query', articleController.getArticleByQuery);
 // **Route to get all articles**
 router.get('/', articleController.getArticle);
 
+router.get('/subscribed-articles', requiresAuthentication, articleController.getSubscribedArticlesController);
+
+
 // **Route to get an article by its ID**
 router.get('/:id', articleController.getArticleByID);
 
@@ -23,6 +26,5 @@ router.patch('/:id', requiresAuthentication, upload.single('cover'), articleCont
 // **Route to delete an article by its ID (requires authentication)**
 router.delete('/:id', requiresAuthentication, articleController.deleteArticle);
 
-router.get('/subscribed-articles', requiresAuthentication, articleController.getSubscribedArticlesController);
 
 export default router;

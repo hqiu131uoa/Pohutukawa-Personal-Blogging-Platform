@@ -18,7 +18,7 @@
       <li>
         <a href="/about/newArticle" class:active={path === "/about/newArticle"}>WriteArticle</a>
       </li>
-      <!-- <li><a href="/about/subsribe" class:active={path === "/about/subsribe"}>Subscription</a></li> -->
+      <li><a href="/about/subsribe" class:active={path === "/about/subsribe"}>Subscription</a></li>
     {/if}
   </ul>
 </nav>

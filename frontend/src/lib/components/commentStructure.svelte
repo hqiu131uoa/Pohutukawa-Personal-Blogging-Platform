@@ -69,7 +69,6 @@
             if (response.ok) {
                 newComment = "";
                 fetchComments(currentPage); 
-                invalidateAll();
             }
         } catch (error) {
             console.error("Error adding comment:", error);
@@ -89,7 +88,9 @@
 
     function handleDelete(event) {
     const deletedId = event.detail.id;
-    comments = comments.filter(comment => comment.id !== deletedId);}
+    comments = comments.filter(comment => comment.id !== deletedId);
+    invalidateAll();
+    }
 
 
  
