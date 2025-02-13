@@ -43,16 +43,18 @@
     </div>
 
     <div class="navRight">
+      {#if $isLogged}
       <li>
         <a href={isLoggedIn ? "/about" : "/login"} class:active={path === "/about"}>
           <img width="30" src={user?.avatarUrl || "/favicon.png"} alt="User Icon" />
         </a>
       </li>
+      {/if}
       {#if !$isLogged}
         <li><a href="/signup" class:active={path === "/signup"}>Sign up</a></li>
       {/if}
       {#if data.isLoggedIn === true}
-        <li><button on:click={handleLogout}>Logout</button></li>
+        <li><button on:click={handleLogout} class:active={$isLogged}>Logout</button></li>
       {:else}
         <li><a href="/login" class:active={path.startsWith("/login")}>Login</a></li>
       {/if}

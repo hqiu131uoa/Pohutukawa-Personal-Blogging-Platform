@@ -3,6 +3,8 @@
   import { current_user, isLogged } from "$lib/js/stores.js";
   import { USER_URL } from "$lib/js/api-urls.js";
   import { goto } from "$app/navigation";
+  import { invalidateAll } from "$app/navigation";
+
 
   // 当前正在编辑的字段（例如 "firstName"、"avatar" 等）
   let editingField = null;
@@ -133,7 +135,9 @@
       if (response.ok) {
         deleteSuccess = "Account deleted successfully.";
         // 跳转到首页或登录页
-        setTimeout(() => goto(`/`), 2000);
+        setTimeout(() => goto(`/`), 1000);
+        isLogged.set(false);
+        invalidateAll();
       } else {
         const data = await response.json();
         deleteError = data.message || "Failed to delete account.";
