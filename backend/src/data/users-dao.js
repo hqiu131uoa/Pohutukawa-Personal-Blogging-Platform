@@ -14,13 +14,14 @@ export async function getAllUsers() {
     u.dob, 
     u.description, 
     u.avatarUrl, 
+    u.subscribed_id, 
     u.isAdmin, 
     u.createdAt, 
     COUNT(a.id) AS article_count
-FROM users u
-LEFT JOIN articles a ON u.id = a.user_id
-GROUP BY u.id, u.firstName, u.lastName, u.username, u.dob, 
-         u.description, u.avatarUrl, u.isAdmin, u.createdAt;`;
+    FROM users u
+    LEFT JOIN articles a ON u.id = a.user_id
+    GROUP BY u.id, u.firstName, u.lastName, u.username, u.dob, 
+         u.description, u.avatarUrl, u.subscribed_id, u.isAdmin, u.createdAt;`;
   try {
     // **Retrieve all users from the database**
     const users = await db.all(query);
@@ -83,16 +84,33 @@ export async function getUserWithUserID(id) {
 
   const db = await getDatabase();
   const user = await db.get(
-    `SELECT u.*,
+    `SELECT 
+      u.*,
       (SELECT COUNT(*) FROM articles a WHERE a.user_id = u.id) AS articleCount,
-      (SELECT COUNT(*) FROM likes l WHERE l.article_id IN (SELECT id FROM articles a2 WHERE a2.user_id = u.id)) AS articleLikes,
-      (SELECT COUNT(*) FROM comments c WHERE c.article_id IN (SELECT id FROM articles a3 WHERE a3.user_id = u.id)) AS articleComments,
-      (SELECT COUNT(*) FROM comments WHERE user_id = u.id) AS userCommentCount
+      (SELECT COUNT(*) FROM likes l WHERE l.article_id IN 
+          (SELECT id FROM articles a2 WHERE a2.user_id = u.id)) AS articleLikes,
+      (SELECT COUNT(*) FROM comments c WHERE c.article_id IN 
+          (SELECT id FROM articles a3 WHERE a3.user_id = u.id)) AS articleComments,
+      (SELECT COUNT(*) FROM comments WHERE user_id = u.id) AS userCommentCount,
+      (SELECT json_group_array(
+          json_object(
+            'id', a.id,
+            'article_title', a.article_title,
+            'created_at', a.created_at,
+            'updated_at', a.updated_at,
+            'user_name', a.user_name,
+            'user_id', a.user_id,
+            'content', a.content,
+            'cover_url', a.cover_url
+          )
+        )
+       FROM articles a
+       WHERE a.user_id = u.id) AS articles
     FROM users u
     WHERE u.id = ?`,
     parseInt(id)
   );
-  return user;
+  return {...user,success:true};
 
 }
 
@@ -150,3 +168,62 @@ export async function deleteUserAccount(id) {
     throw error;
   }
 }
+
+
+
+export async function addSubscription(userId, subscribedUserId) {
+  const db = await getDatabase();
+  
+  const query = `SELECT subscribed_id FROM users WHERE id = ?`;
+  const user = await db.get(query, userId);
+  let subscriptions = [];
+
+  if (user && user.subscribed_id) {
+    try {
+      subscriptions = JSON.parse(user.subscribed_id);
+    } catch (err) {
+     
+      subscriptions = [];
+    }
+  }
+
+  
+  if (!subscriptions.includes(subscribedUserId)) {
+    subscriptions.push(subscribedUserId);
+  }
+
+  const updateQuery = `UPDATE users SET subscribed_id = ? WHERE id = ?`;
+  await db.run(updateQuery, JSON.stringify(subscriptions), userId);
+
+  return subscriptions;
+}
+
+
+
+export async function removeSubscription(userId, subscribedUserId) {
+  const db = await getDatabase();
+  const query = `SELECT subscribed_id FROM users WHERE id = ?`;
+  const user = await db.get(query, userId);
+  let subscriptions = [];
+
+  if (user && user.subscribed_id) {
+    try {
+      subscriptions = JSON.parse(user.subscribed_id);
+    } catch (err) {
+      subscriptions = [];
+    }
+  }
+
+
+  subscriptions = subscriptions.filter(id => id !== subscribedUserId);
+
+  
+  const updateQuery = `UPDATE users SET subscribed_id = ? WHERE id = ?`;
+  await db.run(updateQuery, JSON.stringify(subscriptions), userId);
+
+  return subscriptions;
+}
+
+
+
+

@@ -23,4 +23,6 @@ router.patch('/:id', requiresAuthentication, upload.single('cover'), articleCont
 // **Route to delete an article by its ID (requires authentication)**
 router.delete('/:id', requiresAuthentication, articleController.deleteArticle);
 
+router.get('/subscribed-articles', requiresAuthentication, articleController.getSubscribedArticlesController);
+
 export default router;

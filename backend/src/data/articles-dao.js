@@ -123,3 +123,38 @@ export async function deleteArticleByArticleId(articleId) {
   );
   return { message: 'Article deleted successfully', changes: result.changes };
 }
+
+
+export async function getSubscribedArticles(userId) {
+  const db = await getDatabase();
+
+ 
+  const userQuery = `SELECT subscribed_id FROM users WHERE id = ?`;
+  const user = await db.get(userQuery, userId);
+  let subscribedIds = [];
+
+  if (user && user.subscribed_id) {
+    try {
+      subscribedIds = JSON.parse(user.subscribed_id);
+    } catch (err) {
+     
+      subscribedIds = [];
+    }
+  }
+
+  if (subscribedIds.length === 0) {
+    return [];
+  }
+
+
+  const placeholders = subscribedIds.map(() => '?').join(',');
+  const articleQuery = `
+    SELECT * FROM articles
+    WHERE user_id IN (${placeholders})
+    ORDER BY created_at DESC
+  `;
+ 
+  const articles = await db.all(articleQuery, ...subscribedIds);
+
+  return articles;
+}

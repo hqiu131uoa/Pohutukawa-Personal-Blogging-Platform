@@ -47,6 +47,9 @@
     <div class="navRight">
       {#if $isLogged}
       <li>
+        <a href="/community" class:active={path === "/community"}>Community</a>
+      </li>
+      <li>
         <a href={isLoggedIn ? "/about" : "/login"} class:active={path === "/about"}>
           <img width="30" src={user?.avatarUrl || "/favicon.png"} alt="User Icon" />
         </a>

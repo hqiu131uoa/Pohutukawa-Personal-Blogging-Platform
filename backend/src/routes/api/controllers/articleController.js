@@ -1,5 +1,5 @@
 
-import {getArticleWithArticleID, getAllArticle, getArticleFromAuthorID,getArticleByDate,createArticle,updateArticleWithNewData,deleteArticleByArticleId} from "../../../data/articles-dao.js";
+import {getArticleWithArticleID, getAllArticle, getArticleFromAuthorID,getArticleByDate,createArticle,updateArticleWithNewData,deleteArticleByArticleId,getSubscribedArticles} from "../../../data/articles-dao.js";
 
 
 
@@ -161,3 +161,20 @@ export const deleteArticle = async (req, res) => {
       return res.status(500).json({ message: error.message });
     }
 };
+
+
+export const getSubscribedArticlesController = async(req, res)=> {
+  
+  const userId = req.user.id;
+  console.log("dsadadsaad",userId);
+
+  try {
+    const articles = await getSubscribedArticles(userId);
+    res.status(200).json({
+      success: true,
+      articles: articles
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+}

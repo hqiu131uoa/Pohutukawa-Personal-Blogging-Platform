@@ -1,4 +1,4 @@
-import { getUserWithUserID, getUserWithUsername, createUser, updateUserData, deleteUserAccount, getAllUsers } from "../../../data/users-dao.js";
+import { getUserWithUserID, getUserWithUsername, createUser, updateUserData, deleteUserAccount, getAllUsers,addSubscription, removeSubscription} from "../../../data/users-dao.js";
 import { verifyPassword, hashPassword } from "../../../data/password-utils.js";
 import { createUserJWT } from "../../../data/utils/jwt-utils.js";
 
@@ -243,3 +243,60 @@ export const deleteUserAccountController = async (req, res) => {
     return res.status(500).json({ message: error.message });
   }
 };
+
+
+
+export const addSubscriptionController = async(req, res)=>{
+  const userId = req.params.id;
+  const { subscribedUserId } = req.body;
+  const user = req.user;
+
+  if (!user) {
+    return res.status(401).json({ message: "You must login to subscribe!" });
+  }
+
+  if (!subscribedUserId) {
+    return res.status(400).json({ error: "subscribedUserId is required" });
+  }
+
+  try {
+    const updatedSubscriptions = await addSubscription(userId, subscribedUserId);
+    res.status(200).json({
+      success: true,
+      subscribed_id: updatedSubscriptions
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+
+};
+
+
+export const removeSubscriptionController =async(req, res)=>{
+  const userId = req.params.id;
+  const { subscribedUserId } = req.body;
+  const user = req.user;
+
+  if (!user) {
+    return res.status(401).json({ message: "You must login to unsubscribe!" });
+  }
+
+  if (!subscribedUserId) {
+    return res.status(400).json({ error: "subscribedUserId is required" });
+  }
+
+  try {
+    const updatedSubscriptions = await removeSubscription(userId, subscribedUserId);
+    res.status(200).json({
+      success: true,
+      subscribed_id: updatedSubscriptions
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+  
+}
+
+
+
+
