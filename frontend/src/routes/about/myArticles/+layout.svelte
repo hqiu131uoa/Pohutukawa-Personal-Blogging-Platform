@@ -7,14 +7,17 @@
   let isLoading = true;
   let errorMessage = "";
 
+  // Fetch articles authored by the current user
   async function fetchArticles() {
     try {
+      // Request articles by current user's ID
       const response = await fetch(`${ARTICLE_URL}/query?authorId=${$current_user.id}`);
       if (!response.ok) {
         console.error("Failed to fetch articles");
         articles = [];
       } else {
         const data = await response.json();
+        // Filter out any null articles from the response
         articles = Array.isArray(data) ? data.filter(article => article !== null) : [];
         console.log(articles);
       }
@@ -26,6 +29,7 @@
     }
   }
 
+  // Fetch articles when the component mounts
   onMount(() => {
     fetchArticles();
   });
@@ -53,30 +57,29 @@
       <p>No articles currently.</p>
     {/if}
   </div>
+  <!-- Main content area for additional content -->
   <div class="content">
     <slot />
   </div>
 </div>
 
 <style>
-  /* 外层容器 */
   .container {
-  display: flex;
-  align-items: flex-start;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-}
-  /* 修改后的导航栏样式 */
+    display: flex;
+    align-items: flex-start;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
   .article-navbar {
-    width: 375px; /* 1.5倍宽度 */
+    width: 375px;
     padding: 1rem;
     background: black;
     color: white;
-    margin-top: 0; /* 顶部无间距 */
-    border: none;  /* 无圆角 */
-    margin-left: 0; 
-    /* 去除阴影 */
+    margin-top: 0;
+    border: none;
+    margin-left: 0;
   }
 
   .article-navbar h2 {
@@ -84,7 +87,6 @@
     padding-bottom: 0.5rem;
     font-size: 1.5rem;
     text-align: left;
-    /* 底部白色细线分隔 */
     border-bottom: 1px solid white;
   }
 
@@ -104,7 +106,6 @@
     align-items: center;
   }
 
-  /* 最后一个列表项不显示底部分割线 */
   .article-navbar li:last-child {
     border-bottom: none;
   }

@@ -1,15 +1,11 @@
 <script>
   import { USER_URL } from "$lib/js/api-urls.js";
   import { onMount } from "svelte";
-  // import { debounce } from "lodash";
   import { goto } from "$app/navigation";
   import AvatarSelector from "../../lib/components/AvatarSelector.svelte";
   import { AVATAR_URL } from "$lib/js/api-urls.js";
-
   import pkg from "lodash";
   const { debounce } = pkg;
-
-  // to create variables
 
   let usernameV = "";
   let isAvailable = null;
@@ -31,6 +27,8 @@
   let successMessage = "";
   let showAvatarSelector = false; 
 
+  // Toggle avatar selector display
+
 function toggleAvatarSelector() {
   showAvatarSelector = !showAvatarSelector;
 }
@@ -38,7 +36,7 @@ function toggleAvatarSelector() {
 
   $: passwordsMatchV = passwordV === repeatedPasswordV;
 
-  // real-time userName check function
+  // Check username availability in real-time
 
   const checkUsername = async () => {
   if (!usernameV.trim()) {
@@ -61,7 +59,6 @@ function toggleAvatarSelector() {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
 
-    // 直接调用 response.json() 获取解析后的对象
     const result = await response.json();
     console.log("Parsed JSON:", result);
 
@@ -74,6 +71,7 @@ function toggleAvatarSelector() {
     isLoading = false;
   }
 };
+// Debounce username check to reduce API calls
   const debouncedCheck = debounce(() => {
     checkUsername();
   }, 300);
@@ -96,7 +94,7 @@ function toggleAvatarSelector() {
       ? `${selectedYear}-${String(selectedMonth).padStart(2, "0")}-${String(selectedDay).padStart(2, "0")}`
       : "";
 
-  // what would happen if we press the submit button
+  // Send registration data to the backend
   function handleSubmit(event) {
     event.preventDefault();
 
@@ -272,7 +270,6 @@ function toggleAvatarSelector() {
     {/if}
 
     <label for="placeholder"></label>
-    <!-- 使用一个按钮来切换 AvatarSelector 的显示 -->
     <button type="button" on:click={toggleAvatarSelector}>
       {#if showAvatarSelector}
         Hide avatar selector
@@ -358,7 +355,7 @@ function toggleAvatarSelector() {
   font-weight: bold;
   margin-bottom: 0.5rem;
   text-align: left;
-  grid-column: 1 / span 3; /* if you want it to span all columns in your grid layout */
+  grid-column: 1 / span 3; 
 }
   
 </style>

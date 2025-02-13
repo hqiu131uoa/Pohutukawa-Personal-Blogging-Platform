@@ -1,4 +1,5 @@
 <script>
+  // Import necessary modules, components, and functions
   import { ARTICLE_URL } from "$lib/js/api-urls.js";
   import { current_user, isLogged } from "$lib/js/stores.js";
   import CommentStructure from "./commentStructure.svelte";
@@ -8,26 +9,32 @@
   import { invalidateAll } from "$app/navigation";
   import { tick } from "svelte";
 
+  // Prop: article object passed from parent component
   export let article = null;
+  // Local state: editing mode toggle
   let editing = false;
 
+  // Initialize edit fields from article if available
   let editTitle = article ? article.article_title : "";
   let editContent = article ? article.content : "";
   let editCover = null;
 
+  // Reactive: derive articleId from the article object
   $: articleId = article ? article.id : null;
 
+  // When not editing, ensure edit fields reflect the current article
   $: if (article && !editing) {
     editTitle = article.article_title;
     editContent = article.content;
   }
 
-  // 图片上传处理函数
+  // Image upload handler (original Chinese comment "
   function handleImageUpload(blobInfo, success, failure) {
     try {
       const file = blobInfo.blob();
       const filename = blobInfo.filename();
-      editCover = { file, filename }; // 保存上传的图片信息
+      // Save uploaded image information
+      editCover = { file, filename };
       const tempUrl = URL.createObjectURL(file);
       success(tempUrl);
     } catch (error) {
@@ -35,13 +42,14 @@
     }
   }
 
-  // 提交编辑后的更新
+  // Submit the edited article update (original Chinese comment "
   async function submitEdit() {
     const formData = new FormData();
     formData.append("article_title", editTitle);
     formData.append("content", editContent);
     formData.append("user_id", $current_user.id);
 
+    // Append new cover if available; otherwise, keep existing cover URL
     if (editCover) {
       if (editCover.file) {
         formData.append("cover", editCover.file);
@@ -70,6 +78,7 @@
     }
   }
 
+  // Fetch the updated article from the backend and update local article data
   async function fetchAndUpdate() {
     const response = await fetch(`${ARTICLE_URL}/${article.id}`);
     if (!response.ok) {
@@ -82,6 +91,7 @@
     }
   }
 
+  // Delete the current article and navigate away after deletion
   async function handleDelete() {
     try {
       const response = await fetch(`${ARTICLE_URL}/${article.id}`, {
@@ -103,7 +113,7 @@
 {#if article}
   <div class="article-view">
     {#if editing}
-      <!-- 编辑模式 -->
+      <!-- Editing mode  -->
       <form class="edit-form">
         <span>Title:</span>
         <input type="text" bind:value={editTitle} />
@@ -124,7 +134,7 @@
         </div>
       </form>
     {:else}
-      <!-- 展示模式 -->
+      <!-- Display mode  -->
       <div class="title-container">
         <h1>{article.article_title}</h1>
         <button class="edit-button" on:click={() => (editing = true)}>Edit</button>
@@ -153,7 +163,7 @@
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
     text-align: left;
   }
-  /* 新增的标题容器：Flex 布局使标题左对齐，编辑按钮右对齐 */
+  /* Title container: Flex layout to align title left and edit button right*/
   .title-container {
     display: flex;
     justify-content: space-between;
@@ -164,7 +174,7 @@
     font-size: 24px;
     margin: 0;
   }
-  /* 编辑按钮样式 */
+  /* Edit button style */
   .edit-button {
     padding: 0.5rem 1rem;
     border: none;

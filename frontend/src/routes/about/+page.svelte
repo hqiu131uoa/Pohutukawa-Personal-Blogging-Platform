@@ -6,6 +6,7 @@
   let userData = null;
   let error = "";
 
+  // On mount, fetch user information if the user is logged in
   onMount(async () => {
     if ($isLogged) {
       try {
@@ -21,6 +22,7 @@
     }
   });
 
+  // Reactive: Compute an array of user statistics if userData exists
   $: stats = userData
     ? [
         userData.articleCount || 0,
@@ -29,8 +31,12 @@
         userData.userCommentCount || 0,
       ]
     : [];
+
+  // Compute the maximum stat value (ensure it's at least 1)
   $: maxStat = stats.length ? Math.max(...stats) : 1;
   if (maxStat === 0) maxStat = 1;
+
+  // Compute polyline points for the SVG chart based on stats
   $: polylinePoints = stats
     .map((val, i) => {
       const x = (300 / (stats.length - 1)) * i;
@@ -45,14 +51,17 @@
 </svelte:head>
 
 {#if !$isLogged}
+  <!-- Message for users not logged in -->
   <p>Hi there! Please login to see your personalized homepage.</p>
 {:else}
   {#if error}
+    <!-- Display error message if user data fails to load -->
     <p>{error}</p>
   {:else if !userData}
+    <!-- Show loading message while waiting for user data -->
     <p>Loading user information...</p>
   {:else}
-    <!-- 头部区域 -->
+    <!-- User profile header: avatar and username -->
     <header class="user-header">
       <img
         src={userData.avatarUrl || "/default-avatar.png"}
@@ -65,9 +74,8 @@
       </div>
     </header>
 
-    <!-- 内容区域：左右两栏 -->
     <div class="info-container">
-      <!-- 左栏：个人信息 -->
+      <!-- Personal Information Section -->
       <section class="personal-info">
         <h3 class="section-title">Personal Information</h3>
         <p><strong>First Name:</strong> {userData.firstName}</p>
@@ -76,7 +84,7 @@
         <p><strong>Description:</strong> {userData.description}</p>
       </section>
 
-      <!-- 右栏：统计部分 -->
+      <!-- Statistics Section -->
       <section class="stats-container">
         <div class="stats-chart">
           <svg width="300" height="100">
@@ -152,13 +160,13 @@
     color: #777;
     margin: 0;
   }
-  /* 修改 info-container 使之左对齐并拉伸 */
+  
   .info-container {
     display: flex;
     max-width: 900px;
     margin: 0;
     padding: 0;
-    align-items: stretch;  /* 拉伸两个子项，使其高度一致 */
+    align-items: stretch;  
   }
   .personal-info {
     flex: 1;

@@ -26,20 +26,19 @@
       articles = data.articles || data;
     }
   }
-
+// Handle search query changes and refresh articles
   const handleSearch = (query) => {
     searchQuery = query;
     pageNumber = 1;
     fetchArticles();
   };
-
+// Handle sort option changes and refresh articles
   const handleSortChange = (option) => {
     sortOption = option;
     pageNumber = 1;
     fetchArticles();
   };
-
-  // 处理更新事件，同时更新搜索模式
+// Update search, sort, and search type from child component event
   const handleConfirm = (event) => {
     const { search, sort, searchType: mode } = event.detail;
     searchQuery = search;
@@ -48,18 +47,19 @@
     pageNumber = 1;
     fetchArticles();
   };
-
+// Navigate to the selected article detail page
   function handleSelectArticle(article) {
     goto(`/articles/${article.id}`);
   }
 
+// Pagination: go to previous page if available
   function prevPage() {
     if (pageNumber > 1) {
       pageNumber -= 1;
       fetchArticles();
     }
   }
-
+// Pagination: go to next page
   function nextPage() {
     pageNumber += 1;
     fetchArticles();
@@ -69,12 +69,11 @@
     fetchArticles();
   });
 
-  // 判断是否处于文章详情模式（假设详情页路由为 /articles/[id]）
   $: isArticleDetail = $page.params.id !== undefined;
 </script>
 
 {#if isArticleDetail}
-  <!-- 详情模式：左侧导航栏收缩，右侧显示文章内容 -->
+  <!-- Detail mode: Sidebar is minimized and article content is displayed on the right -->
   <div class="container with-detail">
     <div class="sidebar">
       <div class="search-sort-container">
@@ -87,7 +86,7 @@
           on:updateArticles={handleConfirm}
         />
       </div>
-      <!-- 详情模式下，导航栏不扩展 -->
+       <!-- In detail mode, the navbar is not expanded -->
       <ArticleNavbar {articles} expanded={false} on:ArticleSelected={e => handleSelectArticle(e.detail)} />
       <div class="pagination">
         <button on:click={prevPage} disabled={pageNumber === 1}>Previous</button>
@@ -100,7 +99,7 @@
     </div>
   </div>
 {:else}
-  <!-- Full 模式：仅显示居中的导航栏；在 full 模式下将 SearchAndSort 组件加长 -->
+   <!-- Full mode: Centered sidebar with expanded SearchAndSort component -->
   <div class="container full">
     <div class="sidebar">
       <div class="search-sort-container">
@@ -113,7 +112,7 @@
           on:updateArticles={handleConfirm}
         />
       </div>
-      <!-- full 模式下，传递 expanded 为 true -->
+       <!-- In full mode, pass expanded as true -->
       <ArticleNavbar {articles} expanded={true} on:ArticleSelected={e => handleSelectArticle(e.detail)} />
       <div class="pagination">
         <button on:click={prevPage} disabled={pageNumber === 1}>Previous</button>
@@ -125,7 +124,6 @@
 {/if}
 
 <style>
-  /* 通用布局 */
   .container {
     width: 100%;
     max-width: 1800px;
@@ -133,7 +131,6 @@
     padding: 1rem;
   }
   
-  /* 详情模式下的布局 */
   .container.with-detail {
     display: flex;
     justify-content: space-between;
@@ -151,7 +148,6 @@
     padding: 1rem;
   }
 
-  /* Full 模式下的布局 */
   .container.full {
     display: flex;
     justify-content: center;
@@ -173,7 +169,6 @@
     margin-left: 20px;
   }
 
-  /* 分页样式 */
   .pagination {
     margin-top: 1rem;
     display: flex;
@@ -194,7 +189,6 @@
     cursor: not-allowed;
   }
 
-  /* 响应式设计：当屏幕宽度小于800px时，仅显示右侧内容 */
   @media (max-width: 800px) {
     .container.with-detail {
       flex-direction: column;
