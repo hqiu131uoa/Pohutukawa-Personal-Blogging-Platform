@@ -135,4 +135,14 @@
     flex: 1;
     padding: 1rem;
   }
+  
+  /* Media query: when screen width is less than 800px, hide the article-navbar */
+  @media (max-width: 800px) {
+    .article-navbar {
+      display: none;
+    }
+    .container {
+      flex-direction: column;
+    }
+  }
 </style>
