@@ -77,7 +77,9 @@ INSERT INTO users (id, firstName, lastName, passwordHash, username, dob, descrip
 (7, 'Sophia', 'Martinez', 'hashed_password_7', 'sophiamartinez', '1993-09-14', 'A cybersecurity expert passionate about online privacy.', 'http://localhost:3000/images/uploads/icon-security.png', 0),
 (8, 'Daniel', 'Lee', 'hashed_password_8', 'daniellee', '1990-04-08', 'A blockchain enthusiast building decentralized apps.', 'http://localhost:3000/images/uploads/icon-blockchain.png', 0),
 (9, 'Olivia', 'Anderson', 'hashed_password_9', 'oliviaanderson', '1989-02-18', 'A data scientist who loves crunching numbers.', 'http://localhost:3000/images/uploads/icon-datascience.png', 0),
-(10, 'James', 'Taylor', 'hashed_password_10', 'jamestaylor', '1994-08-30', 'A cloud architect designing scalable infrastructure.', 'http://localhost:3000/images/uploads/icon-cloud.png', 1);
+(10, 'James', 'Taylor', 'hashed_password_10', 'jamestaylor', '1994-08-30', 'A cloud architect designing scalable infrastructure.', 'http://localhost:3000/images/uploads/icon-cloud.png', 1),
+(11,'Admin','User','$argon2id$v=19$m=65536,t=3,p=4$wQk6DVEiAI5Hlxc5H9M8cA$XfSxW5ZvVWHRO2IEaDkqTsTnjIPAOq53FmwbCMPr5DM','admin','1989-06-04','Admin for management','http://localhost:3000/images/uploads/icon-tiktok.png',1), 
+(12, 'Demo', 'User', '$argon2id$v=19$m=65536,t=3,p=4$k/uXplSD0KQbnEBsVGuRvw$PGBNsjjhH3LgsMs1+UwtYE6pXDaeKOjP8faM5hoEs6M', 'example', '2007-02-01', 'A writer who likes writing', 'http://localhost:3000/images/uploads/icon-default.png',0);
 
 
 -- Insert articles
@@ -97,7 +99,7 @@ INSERT INTO articles (id, article_title, created_at, user_name, user_id, content
 <p>With significant investments from both public and private sectors, the future of online education looks promising. As institutions innovate and adapt, technology-driven learning will continue to expand, offering opportunities for lifelong learning and professional development. This evolution is reshaping the educational landscape and making learning a continuous, evolving journey.</p>', 
 'http://localhost:3000/images/uploads/cover2.jpg'),
 
-(3, 'Cryptocurrency and Global Economy', '2025-03-12', 'johndoe', 1, 
+(3, 'Cryptocurrency and Global Economy', '2025-03-12', 'johndoe', 12, 
 '<p>Cryptocurrency has emerged as a disruptive force in the global economy. Digital currencies powered by blockchain technology challenge traditional financial systems by offering decentralized and secure alternatives to conventional money. The growing popularity of cryptocurrencies has sparked intense debates about their potential to revolutionize financial transactions.</p>
 <p>As governments and financial institutions grapple with the implications of digital currencies, there is a growing recognition of both the opportunities and risks they present. Cryptocurrencies offer faster, more secure, and cost-effective methods of transferring value across borders, yet issues such as regulatory uncertainty and market volatility remain significant challenges.</p>
 <p>The global economy is witnessing a paradigm shift as businesses and consumers begin to embrace digital currencies. Innovations in payment systems, investment strategies, and financial technologies are driving this change, paving the way for a more interconnected and efficient economic landscape. Experts are closely monitoring these developments, anticipating a redefinition of wealth creation and distribution.</p>
@@ -118,7 +120,7 @@ INSERT INTO articles (id, article_title, created_at, user_name, user_id, content
 <p>The rise of EdTech is also fostering collaboration among educators, technologists, and policymakers. Together they address challenges and share best practices, leading to the development of robust, scalable solutions that meet the demands of a rapidly changing world. This transformation promises lasting benefits for learners and society as a whole.</p>', 
 'http://localhost:3000/images/uploads/cover5.jpg'),
 
-(6, 'Quantum Computing: Hype or Reality?', '2025-06-15', 'michaelwilson', 6, 
+(6, 'Quantum Computing: Hype or Reality?', '2025-06-15', 'michaelwilson', 12, 
 '<p>Quantum computing represents a radical shift in computational capabilities, promising to solve problems that are intractable for classical computers. By harnessing quantum mechanics principles such as superposition and entanglement, quantum computers can process vast amounts of information simultaneously. This potential has generated significant excitement among scientists and industry leaders alike.</p>
 <p>Despite the hype, quantum computing remains in its infancy, with many challenges yet to overcome. Developing stable and scalable quantum systems involves tackling issues related to error correction, coherence, and hardware limitations. Researchers are exploring innovative approaches to build practical quantum machines capable of solving real-world problems.</p>
 <p>The implications of quantum computing extend well beyond scientific research. Industries such as cryptography, drug discovery, and financial modeling stand to benefit greatly from quantum computational power. As the technology matures, it is expected to revolutionize fields that depend on complex data analysis and optimization.</p>
